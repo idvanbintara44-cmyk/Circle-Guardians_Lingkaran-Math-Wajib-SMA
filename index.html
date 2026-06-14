@@ -1,0 +1,3949 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Circle Guardians</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    html, body, #app {
+      height: 100%;
+      width: 100%;
+    }
+    
+    @keyframes rotateGlobe {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(360deg); }
+    }
+    
+    @keyframes glowPulse {
+      0%, 100% { 
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 
+                     0 0 40px rgba(0, 206, 209, 0.6),
+                     0 0 60px rgba(0, 206, 209, 0.4); 
+      }
+      50% { 
+        text-shadow: 0 0 30px rgba(255, 255, 255, 1), 
+                     0 0 60px rgba(0, 206, 209, 0.8),
+                     0 0 90px rgba(0, 206, 209, 0.6); 
+      }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    @keyframes neonGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(0, 206, 209, 0.5), 0 0 20px rgba(0, 206, 209, 0.3), inset 0 0 10px rgba(0, 206, 209, 0.1); }
+      50% { box-shadow: 0 0 20px rgba(0, 206, 209, 0.8), 0 0 40px rgba(0, 206, 209, 0.5), inset 0 0 15px rgba(0, 206, 209, 0.2); }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    @keyframes blink {
+      0%, 50%, 100% { opacity: 1; }
+      25%, 75% { opacity: 0.3; }
+    }
+
+    @keyframes rollDice {
+      0%, 100% { transform: rotateX(0deg) rotateY(0deg); }
+      25% { transform: rotateX(360deg) rotateY(180deg); }
+      50% { transform: rotateX(180deg) rotateY(360deg); }
+      75% { transform: rotateX(540deg) rotateY(180deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    
+    .globe-icon {
+      animation: rotateGlobe 20s linear infinite;
+      filter: drop-shadow(0 0 30px rgba(0, 255, 255, 0.8));
+      font-size: 120px;
+      display: inline-block;
+    }
+    
+    .title-glow {
+      animation: glowPulse 3s ease-in-out infinite;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+    
+    .floating {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .slide-up {
+      animation: slideUp 0.6s ease-out forwards;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .scale-in {
+      animation: scaleIn 0.5s ease-out;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #1697EA 0%, #2ECC71 100%);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 24px rgba(22, 151, 234, 0.4), 
+                  0 0 20px rgba(0, 206, 209, 0.3),
+                  inset 0 2px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+    
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(22, 151, 234, 0.6), 
+                  0 0 30px rgba(0, 206, 209, 0.5),
+                  inset 0 2px 0 rgba(255, 255, 255, 0.3);
+    }
+    
+    .btn-primary:active {
+      transform: translateY(-1px);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, rgba(22, 151, 234, 0.2) 0%, rgba(46, 204, 113, 0.2) 100%);
+      border: 2px solid rgba(22, 151, 234, 0.4);
+      box-shadow: 0 4px 16px rgba(22, 151, 234, 0.2);
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    
+    .btn-secondary:hover {
+      background: linear-gradient(135deg, rgba(22, 151, 234, 0.3) 0%, rgba(46, 204, 113, 0.3) 100%);
+      border-color: rgba(22, 151, 234, 0.6);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(22, 151, 234, 0.4);
+    }
+    
+    .glass-panel {
+      background: rgba(22, 151, 234, 0.5);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2),
+                  0 0 20px rgba(0, 206, 209, 0.1);
+    }
+    
+    .neon-border {
+      border: 2px solid rgba(0, 206, 209, 0.5);
+      box-shadow: 0 0 20px rgba(0, 206, 209, 0.3),
+                  inset 0 0 15px rgba(0, 206, 209, 0.1);
+      animation: neonGlow 2s ease-in-out infinite;
+    }
+    
+    .avatar-card {
+      border: 3px solid transparent;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .avatar-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(22, 151, 234, 0.1), rgba(46, 204, 113, 0.1));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    
+    .avatar-card:hover::before {
+      opacity: 1;
+    }
+    
+    .avatar-card:hover {
+      border-color: rgba(0, 206, 209, 0.6);
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(0, 206, 209, 0.4);
+    }
+    
+    .avatar-card.selected {
+      border-color: #2ECC71;
+      box-shadow: 0 0 40px rgba(46, 204, 113, 0.8),
+                  inset 0 0 20px rgba(46, 204, 113, 0.2);
+      background: linear-gradient(135deg, rgba(46, 204, 113, 0.15), rgba(22, 151, 234, 0.15));
+    }
+    
+    .avatar-card.disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      filter: grayscale(1);
+    }
+    
+    .input-field {
+      background: rgba(22, 151, 234, 0.05);
+      border: 2px solid rgba(22, 151, 234, 0.3);
+      color: white;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    
+    .input-field:focus {
+      outline: none;
+      border-color: rgba(0, 206, 209, 0.6);
+      box-shadow: 0 0 20px rgba(0, 206, 209, 0.3);
+      background: rgba(22, 151, 234, 0.1);
+    }
+    
+    .arena-card {
+      transition: all 0.4s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    
+    .arena-card:hover:not(.locked) {
+      transform: scale(1.05) translateY(-5px);
+    }
+    
+    .arena-card.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+      filter: grayscale(0.8);
+    }
+    
+    .arena-card.completed::after {
+      content: '✓';
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, #2ECC71, #27AE60);
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: bold;
+      box-shadow: 0 0 20px rgba(46, 204, 113, 0.8);
+    }
+    
+.futuristic-bg {
+  background-image: url('bg-circle-guardians.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+    
+    .grid-pattern {
+      background-image: 
+        linear-gradient(rgba(22, 151, 234, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22, 151, 234, 0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-content {
+      max-width: 90%;
+      max-height: 90%;
+      overflow-y: auto;
+    }
+
+    /* Arena 1 Matching Game Styles */
+    .matching-card {
+      background: white;
+      border: 3px solid #2ECC71;
+      border-radius: 16px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .matching-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(46, 204, 113, 0.6);
+    }
+
+    .matching-card.selected {
+      border-width: 4px;
+      box-shadow: 0 0 40px rgba(46, 204, 113, 0.8);
+      transform: scale(1.08);
+    }
+
+    .matching-card.matched {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .shop-bg {
+      background: linear-gradient(135deg, #27AE60 0%, #2ECC71 50%, #27AE60 100%);
+    }
+
+    /* Arena 2 Memory Game Styles */
+    .island {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: rgba(100, 100, 100, 0.5);
+    }
+
+    .island.locked {
+      background: rgba(50, 50, 50, 0.8);
+      cursor: not-allowed;
+    }
+
+    .island.owned-p1 {
+      background: linear-gradient(135deg, #3498DB, #2980B9);
+      border-color: #3498DB;
+      box-shadow: 0 0 30px rgba(52, 152, 219, 0.8);
+    }
+
+    .island.owned-p2 {
+      background: linear-gradient(135deg, #E74C3C, #C0392B);
+      border-color: #E74C3C;
+      box-shadow: 0 0 30px rgba(231, 76, 60, 0.8);
+    }
+
+    .island:hover:not(.locked) {
+      transform: scale(1.15);
+    }
+
+    .island.shake {
+      animation: shake 0.5s;
+    }
+
+    .island.blink {
+      animation: blink 0.5s;
+    }
+
+    .map-bg {
+      background: linear-gradient(135deg, #3498DB 0%, #2980B9 50%, #21618C 100%);
+    }
+
+    /* Arena 3 Crossword Styles */
+    .crossword-cell {
+      width: 40px;
+      height: 40px;
+      border: 2px solid #333;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #333;
+      position: relative;
+      font-size: 18px;
+      transition: all 0.3s ease;
+    }
+
+    .crossword-cell.blocked {
+      background: #333;
+      border-color: #333;
+    }
+
+    .crossword-cell.correct {
+      background: linear-gradient(135deg, #2ECC71, #27AE60);
+      color: white;
+      box-shadow: 0 0 15px rgba(46, 204, 113, 0.8);
+    }
+
+    .crossword-cell.incorrect {
+      background: linear-gradient(135deg, #E74C3C, #C0392B);
+      color: white;
+      box-shadow: 0 0 15px rgba(231, 76, 60, 0.8);
+    }
+
+    .crossword-cell .cell-number {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 4px;
+      border-radius: 4px;
+      color: white;
+    }
+
+    .crossword-cell .cell-number.easy {
+      background: #FFD700;
+    }
+
+    .crossword-cell .cell-number.medium {
+      background: #3498DB;
+    }
+
+    .crossword-cell .cell-number.hard {
+      background: #E74C3C;
+    }
+
+    .clue-item {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 8px;
+    }
+
+    .clue-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(0, 206, 209, 0.5);
+      transform: translateX(5px);
+    }
+
+    .clue-item.active {
+      border-color: #2ECC71;
+      background: rgba(46, 204, 113, 0.15);
+      box-shadow: 0 0 20px rgba(46, 204, 113, 0.3);
+    }
+
+    .clue-item.answered {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .crossword-bg {
+      background: linear-gradient(135deg, #34495E 0%, #2C3E50 50%, #1A252F 100%);
+    }
+
+    /* Arena 4 Snake & Ladder Styles */
+    .board-cell {
+      aspect-ratio: 1;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.3s ease;
+      background: linear-gradient(135deg, rgba(22, 151, 234, 0.2), rgba(46, 204, 113, 0.2));
+    }
+
+/* Efek Highlight untuk Pemain yang Sedang Giliran */
+.active-player-highlight {
+    border: 4px solid #FFD700 !important;
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.8), inset 0 0 15px rgba(255, 215, 0, 0.3) !important;
+    transform: scale(1.05);
+    background: rgba(255, 215, 0, 0.15) !important;
+    animation: pulse-gold 2s infinite ease-in-out;
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+@keyframes pulse-gold {
+    0%, 100% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.8); }
+    50% { box-shadow: 0 0 45px rgba(255, 215, 0, 1); }
+}
+
+    .board-cell.safe {
+      background: linear-gradient(135deg, #FFD700, #FFA500);
+      border-color: #FFD700;
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+    }
+
+    .board-cell.active {
+      transform: scale(1.15);
+      box-shadow: 0 0 40px rgba(0, 206, 209, 0.8);
+      z-index: 10;
+    }
+
+    .dice-3d {
+      width: 120px;
+      height: 120px;
+      perspective: 1000px;
+      margin: 0 auto;
+    }
+
+    .dice-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1s;
+    }
+
+    .dice-inner.rolling {
+      animation: rollDice 1s ease-in-out;
+    }
+
+    .dice-face {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(135deg, #FFFFFF, #E0E0E0);
+      border: 3px solid #333;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      font-weight: 900;
+      color: #333;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .dice-face.front  { transform: rotateY(0deg) translateZ(60px); }
+    .dice-face.back   { transform: rotateY(180deg) translateZ(60px); }
+    .dice-face.right  { transform: rotateY(90deg) translateZ(60px); }
+    .dice-face.left   { transform: rotateY(-90deg) translateZ(60px); }
+    .dice-face.top    { transform: rotateX(90deg) translateZ(60px); }
+    .dice-face.bottom { transform: rotateX(-90deg) translateZ(60px); }
+
+    .snake-ladder-bg {
+      background: linear-gradient(135deg, #8E44AD 0%, #9B59B6 50%, #6C3483 100%);
+    }
+
+    .trophy-gold { 
+      color: #FFD700;
+      filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.8));
+    }
+    
+    .trophy-silver { 
+      color: #C0C0C0;
+      filter: drop-shadow(0 0 10px rgba(192, 192, 192, 0.8));
+    }
+    
+    .trophy-bronze { 
+      color: #CD7F32;
+      filter: drop-shadow(0 0 10px rgba(205, 127, 50, 0.8));
+    }
+
+    .leaderboard-row {
+      transition: all 0.3s ease;
+    }
+    
+    .leaderboard-row:hover {
+      background: rgba(22, 151, 234, 0.15);
+      transform: translateX(5px);
+    }
+
+    select option {
+      background: #0F172A;
+      color: white;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(22, 151, 234, 0.1);
+      border: 2px solid rgba(22, 151, 234, 0.3);
+      color: white;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .filter-btn:hover {
+      background: rgba(22, 151, 234, 0.2);
+      border-color: rgba(0, 206, 209, 0.5);
+    }
+    
+    .filter-btn.active {
+      background: linear-gradient(135deg, #1697EA, #2ECC71);
+      border-color: rgba(0, 206, 209, 0.8);
+      box-shadow: 0 0 20px rgba(0, 206, 209, 0.4);
+    }
+
+    .map-recovered {
+      background: linear-gradient(135deg, #27AE60 0%, #2ECC71 50%, #3498DB 100%);
+    }
+
+    .podium {
+      perspective: 1000px;
+    }
+
+    .podium-stage {
+      transform-style: preserve-3d;
+      transition: all 0.5s ease;
+    }
+
+    .podium-stage:hover {
+      transform: rotateY(5deg);
+    }
+
+    .comic-panel {
+      background: white;
+      border: 4px solid #333;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .checkbox-custom {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border: 2px solid #2ECC71;
+      border-radius: 6px;
+      cursor: pointer;
+      position: relative;
+      background: rgba(46, 204, 113, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .checkbox-custom:checked {
+      background: #2ECC71;
+      box-shadow: 0 0 20px rgba(46, 204, 113, 0.6);
+    }
+
+    .checkbox-custom:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .music-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .music-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .music-btn.active {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full"></div>
+  <script>
+    const defaultConfig = {
+      game_title: "Circle Guardians",
+      game_subtitle: "Pahlawan Super di Kota Lingkaran (Rise of the Elements)",
+      game_description: "Kota Circle sedang terancam. Ayo selamatkan kota circle dengan kemampuan matematikamu dan karakter baikmu!",
+      start_button_text: "Mulai Permainan",
+      primary_color: "#1697EA",
+      secondary_color: "#2ECC71",
+      background_color: "#0F172A",
+      text_color: "#FFFFFF",
+      accent_color: "#00CED1",
+      font_family: "Inter",
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let currentScreen = 'home';
+    let gameState = {
+      mode: null,
+      player1: { name: '', avatar: '', teamName: '', school: '', class: '', province: '', district: '' },
+      player2: { name: '', avatar: '', teamName: '', school: '', class: '', province: '', district: '' },
+      isCPU: false,
+      musicOn: false,
+      comicChecks: [false, false, false],
+      arenaProgress: [false, false, false, false],
+      scores: { player1: 0, player2: 0 },
+      diamonds: { player1: 0, player2: 0 },
+      arena1: {
+        showIntro: true,
+        player1: {
+          selectedTerm: null,
+          selectedDefinition: null,
+          matches: {},
+          correctMatches: 0
+        },
+        player2: {
+          selectedTerm: null,
+          selectedDefinition: null,
+          matches: {},
+          correctMatches: 0
+        },
+        startTime: null,
+        timeElapsed: 0,
+        timerInterval: null,
+        matchColors: []
+      },
+      arena2: {
+        showIntro: true,
+        phase: 'initial',
+        memorizeTime: 60,
+        islandAnswers: {},
+        currentQuestion: null,
+        questionIndex: 0,
+        playerTurn: null,
+        answering: false,
+        answerTime: 10,
+        answerTimer: null,
+        ownedIslands: { player1: [], player2: [] },
+        startTime: null,
+        timeElapsed: 0,
+        timerInterval: null,
+        correctAnswers: { player1: 0, player2: 0 }
+      },
+      arena3: {
+        showIntro: true,
+        activePlayer: null,
+        selectedClue: null,
+        answers: {},
+        startTime: null,
+        timeElapsed: 0,
+        timerInterval: null,
+        correctAnswers: { player1: 0, player2: 0 }
+      },
+      arena4: {
+        showIntro: true,
+        gameStarted: false,
+        positions: { player1: 0, player2: 0 },
+        money: { player1: 0, player2: 0 },
+        safePoints: { player1: 0, player2: 0 },
+        currentPlayer: 'player1',
+        diceValue: 1,
+        isRolling: false,
+        showQuestion: false,
+        currentQuestion: null,
+        usedHelp: { player1: false, player2: false },
+        showHintActive: false, // <-- Tambahkan baris ini
+        gameOver: { player1: false, player2: false },
+        startTime: null,
+        timeElapsed: 0,
+        timerInterval: null,
+        maxTime: 600
+      }
+    };
+
+    const avatars = [
+      { id: 'gundala', name: 'Gundala', emoji: '<img src="A4.png" style="width: 90px; height: 90px; margin: 0 auto; object-fit: contain;">' },
+      { id: 'sriasih', name: 'Sri Asih', emoji: '<img src="A1.png" style="width: 90px; height: 90px; margin: 0 auto; object-fit: contain;">' },
+      { id: 'wiro', name: 'Wiro Sableng', emoji: '<img src="A3.png" style="width: 90px; height: 90px; margin: 0 auto; object-fit: contain;">' },
+      { id: 'gatot', name: 'Gatot Kaca', emoji: '<img src="A2.png" style="width: 90px; height: 90px; margin: 0 auto; object-fit: contain;">' },
+      { id: 'virgo', name: 'Virgo', emoji: '<img src="A5.png" style="width: 90px; height: 90px; margin: 0 auto; object-fit: contain;">' }
+    ];
+
+    // Arena 1 Data
+    const arena1Data = {
+      terms: [
+        { id: 1, text: 'Diameter', icon: '🚛' },
+        { id: 2, text: 'Jari-jari', icon: '🚚' },
+        { id: 3, text: 'Busur', icon: '🚙' },
+        { id: 4, text: 'Tali Busur', icon: '🚐' },
+        { id: 5, text: 'Apotema', icon: '🚕' },
+        { id: 6, text: 'Sudut Pusat', icon: '🚗' },
+        { id: 7, text: 'Sudut Keliling', icon: '🏎️' },
+        { id: 8, text: 'Titik Pusat', icon: '🚓' },
+        { id: 9, text: 'Juring', icon: '🚑' },
+        { id: 10, text: 'Tembereng', icon: '🚒' }
+      ],
+      definitions: [
+        { id: 1, text: 'Garis lurus yang menghubungkan dua titik pada lingkaran melalui pusat lingkaran', icon: '🌳' },
+        { id: 2, text: 'Jarak dari titik pusat lingkaran ke titik mana pun pada lingkaran', icon: '🌲' },
+        { id: 3, text: 'Garis lengkung yang merupakan bagian dari keliling lingkaran', icon: '🌴' },
+        { id: 4, text: 'Ruas garis yang menghubungkan dua titik pada lingkaran tanpa melalui pusat', icon: '🌿' },
+        { id: 5, text: 'Jarak terpendek dari pusat lingkaran ke tali busur', icon: '🍀' },
+        { id: 6, text: 'Sudut yang dibentuk oleh dua jari-jari dengan titik sudut di pusat lingkaran', icon: '🌱' },
+        { id: 7, text: 'Sudut yang dibentuk oleh dua tali busur dengan titik sudut pada keliling lingkaran', icon: '☘️' },
+        { id: 8, text: 'Titik yang berjarak sama terhadap semua titik pada lingkaran', icon: '🌾' },
+        { id: 9, text: 'Daerah dalam lingkaran yang dibatasi oleh dua jari-jari dan busur', icon: '🪴' },
+        { id: 10, text: 'Daerah dalam lingkaran yang dibatasi oleh tali busur dan busur', icon: '🎋' }
+      ]
+    };
+
+    // Arena 2 Data
+    const arena2Islands = [
+      { id: 'sumatera', name: 'Sumatera', "icon": "🌴", x: 15, y: 20 },
+      { id: 'sulawesi', name: 'Sulawesi', "icon": "🐃", x: 60, y: 35 },
+      { id: 'jawa', name: 'Jawa', x: 35, "icon": "🏯", y: 55 },
+      { id: 'kalimantan', name: 'Kalimantan', "icon": "🐒", x: 45, y: 25 },
+      { id: 'papua', name: 'Papua', "icon": "🦅", x: 80, y: 50 },
+      { id: 'maluku', name: 'Maluku', "icon": "⛵", x: 70, y: 45 },
+      { id: 'bali', name: 'Bali', "icon": "🏖️", x: 50, y: 60 },
+      { id: 'ntt', name: 'NTT', "icon": "🦎", x: 60, y: 65 },
+      { id: 'ntb', name: 'NTB', "icon": "🏄", x: 55, y: 60 },
+      { id: 'bangka', name: 'Bangka', "icon": "⚓", x: 30, y: 35 }
+    ];
+
+    const arena2Questions = [
+      { id: 1, question: 'Keliling lingkaran dengan jari-jari 7 cm (π=22/7) adalah...', answer: 44, difficulty: 'easy' },
+      { id: 2, question: 'Luas lingkaran dengan diameter 14 cm (π=22/7) adalah...', answer: 154, difficulty: 'easy' },
+      { id: 3, question: 'Keliling lingkaran dengan diameter 20 cm (π=3,14) adalah...', answer: 62.8, difficulty: 'easy' },
+      { id: 4, question: 'Jari-jari lingkaran dengan keliling 88 cm (π=22/7) adalah...', answer: 14, difficulty: 'medium' },
+      { id: 5, question: 'Luas lingkaran dengan jari-jari 10 cm (π=3,14) adalah...', answer: 314, difficulty: 'medium' },
+      { id: 6, question: 'Diameter lingkaran dengan luas 616 cm² (π=22/7) adalah...', answer: 28, difficulty: 'medium' },
+      { id: 7, question: 'Luas taman berbentuk lingkaran dengan keliling 62,8 m (π=3,14) adalah...', answer: 314, difficulty: 'medium' },
+      { id: 8, question: 'Keliling roda dengan diameter 70 cm (π=22/7) adalah...', answer: 220, difficulty: 'hard' },
+      { id: 9, question: 'Jari-jari lingkaran dengan luas 1386 cm² (π=22/7) adalah...', answer: 21, difficulty: 'hard' },
+      { id: 10, question: 'Keliling kolam berbentuk lingkaran dengan luas 1256 m² (π=3,14) adalah...', answer: 125.6, difficulty: 'hard' }
+    ];
+
+    // Arena 3 Crossword Data
+    const crosswordData = {
+      grid: [
+        ['X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', null, null, null, null], // 0: ENAMPULUH
+        [null, 'X', null, null, null, null, null, null, null, null, null, null, null], // 1: O (NOL)
+        [null, 'X', null, null, null, null, null, null, null, null, null, null, null], // 2: L (NOL)
+        [null, null, null, null, null, 'X', null, null, null, null, null, null, null], // 3: T (TUJUH NO 3)
+        ['X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', null], // 4: LIMAPULUHDUA
+        [null, null, null, null, null, 'X', null, null, null, null, null, null, null], // 5: J (TUJUH NO 3)
+        [null, null, null, null, null, 'X', null, null, null, null, null, null, null], // 6: U (TUJUH NO 3)
+        [null, null, null, null, null, 'X', null, null, null, null, null, null, null], // 7: H (TUJUH NO 3)
+        [null, null, null, null, null, null, null, null, null, null, null, null, null], // 8: JARAK KOSONG (AGAR TIDAK MENEMPEL)
+        ['X', 'X', 'X', 'X', 'X', null, null, null, null, null, null, null, null], // 9: EMPAT (Mulai Kolom 0)
+        [null, null, null, 'X', 'X', 'X', 'X', 'X', 'X', 'X', 'X', null, null], // 10: DUABELAS (Beririsan di U)
+        [null, null, null, null, 'X', null, null, null, null, null, null, null, null], // 11: J (TUJUH NO 6)
+        [null, null, null, null, 'X', null, null, null, null, null, null, null, null], // 12: U (TUJUH NO 6)
+        [null, null, null, null, 'X', null, null, null, null, null, null, null, null]  // 13: H (TUJUH NO 6)
+      ],
+      clues: [
+        // BLOK ATAS
+        { id: 1, number: 1, direction: 'across', clue: 'Dua busur yang sama panjang menghasilkan dua juring yang luasnya sama. Jika luas lingkaran 120 cm², maka luas satu juring adalah ... cm²', answer: 'ENAMPULUH', difficulty: 'easy', row: 0, col: 0 },
+        {  id: 2, number: 2, direction: 'down', clue: 'Jari-jari lingkaran 21 cm, panjang tali busur 42 cm. Maka panjang apotemanya ...', answer: 'NOL', difficulty: 'easy', row: 0, col: 1 },
+        { id: 4, number: 4, direction: 'across', clue: 'Sebuah tembereng pada lingkaran memiliki luas juring sebesar 102 cm² dan luas segitiga yang dibentuk oleh dua jari-jari dan tali busur adalah 50 cm². Berapakah luas tembereng tersebut?', answer: 'LIMAPULUHDUA', difficulty: 'hard', row: 4, col: 0 },
+        {  id: 3, number: 3, direction: 'down', clue: 'Keliling lingkaran 22,99 cm (π=3,14). Luas juring dengan sudut pusat 60° adalah ... cm² (jawaban hasil pembulatan)', answer: 'TUJUH', difficulty: 'medium', row: 3, col: 5 },
+    
+    // BLOK BAWAH (BARU & TERPISAH)
+    // 5 & 6 Beririsan di huruf 'T' (Row 9, Col 3)
+        {  id: 5, number: 5, direction: 'across', clue: 'Diameter lingkaran 4 cm, sudut pusat 114,6° (π=3,14). Luas juring lingkaran ... cm² (jawaban hasil pembulatan)', answer: 'EMPAT', difficulty: 'medium', row: 9, col: 0 }, // E mulai kolom 0
+        { id: 6, number: 6, direction: 'down', clue: 'Keliling lingkaran 56 cm (π=22/7). Panjang busur dengan sudut pusat 45° adalah ... cm', answer: 'TUJUH', difficulty: 'medium', row: 9, col: 4 }, // Menurun dari T di EMPAT
+    
+    // 6 & 7 Beririsan di huruf 'U' (Row 10, Col 3)
+        { id: 7, number: 7, direction: 'across', clue: 'Jari-jari lingkaran 7 cm, panjang busur suatu juring 24/7 cm (π=22/7). Luas juring tersebut adalah ... cm²', answer: 'DUABELAS', difficulty: 'hard', row: 10, col: 3 } // U beririsan dengan TUJUH no 6
+      ]
+    };
+
+    // Arena 4 Questions
+const arena4Questions = [
+  // --- KOTAK 1-15: APLIKASI NYATA & KONSEP BUMI ---
+  { id: 1, question: 'Roda sepeda berjari-jari 14 cm yang berputar 100 kali menempuh jarak sejauh 8.800 cm. (π=22/7)', answer: true, difficulty: 'easy' },
+  { id: 2, question: 'Garis khatulistiwa (ekuator) adalah contoh lingkaran besar pada permukaan Bumi.', answer: true, difficulty: 'easy' },
+  { id: 3, question: 'Jarak antara dua garis bujur di Bumi selalu sama persis di setiap tempat, mulai dari khatulistiwa hingga kutub.', answer: false, difficulty: 'medium' }, // Salah, karena semakin menyempit di kutub
+  { id: 4, question: 'Jika panjang jarum menit jam adalah 10 cm, maka jarak tempuh ujung jarum tersebut selama 30 menit adalah 31,4 cm. (π=3,14)', answer: true, difficulty: 'easy' },
+  { id: 5, question: 'Garis bujur (meridian) pada peta Bumi berbentuk satu lingkaran penuh yang mengelilingi Bumi secara utuh.', answer: false, difficulty: 'medium' }, // Salah, bujur adalah setengah lingkaran (kutub ke kutub)
+  { id: 6, question: 'Sebuah taman berbentuk lingkaran berdiameter 40 m. Jika seseorang berlari mengelilinginya 1 kali, jarak tempuhnya adalah 125,6 m.', answer: true, difficulty: 'easy' },
+  { id: 7, question: 'Pada garis khatulistiwa, besar sudut pusat 1° derajat setara dengan jarak permukaan Bumi sekitar 111 km.', answer: true, difficulty: 'hard' },
+  { id: 8, question: 'Wiper mobil yang panjangnya 20 cm dan menyapu kaca membentuk sudut 90° akan membersihkan area seluas 314 cm². (π=3,14)', answer: true, difficulty: 'medium' },
+  { id: 9, question: 'Semua garis lintang (latitude) pada globe memiliki panjang keliling yang sama persis.', answer: false, difficulty: 'medium' }, // Salah, semakin ke kutub lingkarannya semakin kecil
+  { id: 10, question: 'Lintasan satelit yang mengorbit Bumi pada ketinggian tetap akan membentuk lingkaran dengan titik pusat yang berada tepat di permukaan Bumi.', answer: false, difficulty: 'hard' }, // Salah, pusatnya ada di inti/pusat Bumi
+  { id: 11, question: 'Sebuah pizza berdiameter 20 cm dibagi menjadi 4 bagian sama besar. Luas satu potong pizza tersebut adalah 78,5 cm². (π=3,14)', answer: true, difficulty: 'medium' },
+  { id: 12, question: 'Rute terpendek penerbangan pesawat antara dua kota di Bumi adalah dengan menarik garis lurus yang menembus kerak/bawah tanah Bumi.', answer: false, difficulty: 'hard' }, // Salah, rute terpendek mengikuti busur lingkaran besar di atas permukaan
+  { id: 13, question: 'Jika keliling ban sebuah mobil adalah 176 cm, maka jari-jari ban tersebut adalah 28 cm. (π=22/7)', answer: true, difficulty: 'medium' },
+  { id: 14, question: 'Seseorang yang bepergian lurus dari Kutub Utara ke Khatulistiwa berarti ia telah menempuh busur lingkaran sebesar 90 derajat.', answer: true, difficulty: 'medium' },
+  { id: 15, question: 'Sebuah koin berdiameter 2,8 cm yang menggelinding 10 putaran penuh akan menempuh lintasan sejauh 88 cm. (π=22/7)', answer: true, difficulty: 'hard' },
+
+  // --- KOTAK 16-25: PERSAMAAN LINGKARAN ---
+  { id: 16, question: 'Persamaan lingkaran dengan pusat (0,0) dan jari-jari sepanjang 5 satuan adalah x² + y² = 25.', answer: true, difficulty: 'easy' },
+  { id: 17, question: 'Lingkaran dengan persamaan (x - 3)² + (y + 4)² = 16 memiliki pusat tepat di titik (-3, 4).', answer: false, difficulty: 'easy' }, // Salah, pusatnya di (3, -4)
+  { id: 18, question: 'Jari-jari lingkaran dari persamaan x² + y² = 144 adalah 12.', answer: true, difficulty: 'easy' },
+  { id: 19, question: 'Persamaan lingkaran yang berpusat di (0,0) dan melalui titik (3,4) adalah x² + y² = 5.', answer: false, difficulty: 'medium' }, // Salah, seharusnya x² + y² = 25
+  { id: 20, question: 'Lingkaran dengan persamaan bentuk umum x² + y² - 6x + 8y = 0 memiliki jari-jari sebesar 5.', answer: true, difficulty: 'medium' },
+  { id: 21, question: 'Titik (5,12) terletak tepat pada garis keliling lingkaran x² + y² = 144.', answer: false, difficulty: 'medium' }, // Salah, 5² + 12² = 169 (terletak di luar lingkaran)
+  { id: 22, question: 'Garis 3x + 4y = 25 adalah garis singgung lingkaran x² + y² = 25 di titik (3,4).', answer: true, difficulty: 'hard' },
+  { id: 23, question: 'Pusat lingkaran dari persamaan x² + y² + 4x - 6y - 12 = 0 adalah (2, -3).', answer: false, difficulty: 'hard' }, // Salah, seharusnya (-2, 3)
+  { id: 24, question: 'Lingkaran (x + 2)² + (y - 3)² = 49 memiliki panjang jari-jari 7 satuan.', answer: true, difficulty: 'easy' },
+  { id: 25, question: 'Titik (2, 3) berada di bagian dalam area lingkaran x² + y² = 15.', answer: true, difficulty: 'hard' } // Benar, karena 2² + 3² = 13 (lebih kecil dari 15)
+];
+
+    // Audio Context for Music
+    let audioContext = null;
+    let musicOscillator = null;
+    let musicGainNode = null;
+
+    function toggleMusic() {
+      gameState.musicOn = !gameState.musicOn;
+      
+      if (gameState.musicOn) {
+        playMusic();
+      } else {
+        stopMusic();
+      }
+      
+      render();
+    }
+
+    function playMusic() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      
+      if (musicOscillator) {
+        stopMusic();
+      }
+      
+      musicGainNode = audioContext.createGain();
+      musicGainNode.gain.value = 0.25;
+      musicGainNode.connect(audioContext.destination);
+      
+const notes = [
+  130.81, 146.83, 174.61, 196.00,
+  174.61, 146.83, 130.81, 98.00,
+
+  130.81, 146.83, 174.61, 220.00,
+  196.00, 174.61, 146.83, 110.00,
+
+  130.81, 174.61, 196.00, 220.00,
+  261.63, 220.00, 196.00, 174.61
+];
+      
+      const noteDuration = 0.6;
+      let currentTime = audioContext.currentTime;
+      
+      function playNote(frequency, startTime, duration) {
+        const osc = audioContext.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.value = frequency;
+        
+        const gain = audioContext.createGain();
+        gain.gain.setValueAtTime(0.2, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.02, startTime + duration);
+        
+        osc.connect(gain);
+        gain.connect(musicGainNode);
+        
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      }
+      
+      function playSequence() {
+        notes.forEach((note, index) => {
+          playNote(note, currentTime + (index * noteDuration), noteDuration);
+        });
+        
+        currentTime += notes.length * noteDuration;
+        
+        if (gameState.musicOn) {
+          setTimeout(playSequence, notes.length * noteDuration * 1000);
+        }
+      }
+      
+      playSequence();
+    }
+
+    function stopMusic() {
+      if (musicGainNode) {
+        musicGainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+        setTimeout(() => {
+          if (musicGainNode) {
+            musicGainNode.disconnect();
+            musicGainNode = null;
+          }
+        }, 200);
+      }
+    }
+
+    function playSound(type) {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      
+      if (type === 'click') {
+        osc.frequency.value = 800;
+        gain.gain.value = 0.1;
+        osc.start();
+        osc.stop(audioContext.currentTime + 0.1);
+      } else if (type === 'correct') {
+        osc.frequency.value = 1000;
+        gain.gain.value = 0.2;
+        osc.start();
+        osc.frequency.exponentialRampToValueAtTime(1500, audioContext.currentTime + 0.2);
+        osc.stop(audioContext.currentTime + 0.2);
+      } else if (type === 'incorrect') {
+        osc.frequency.value = 300;
+        gain.gain.value = 0.2;
+        osc.start();
+        osc.frequency.exponentialRampToValueAtTime(150, audioContext.currentTime + 0.3);
+        osc.stop(audioContext.currentTime + 0.3);
+      }
+    }
+
+    function navigateTo(screen) {
+      playSound('click');
+      currentScreen = screen;
+      if (screen === 'arena1') {
+        initArena1();
+      } else if (screen === 'arena2') {
+        initArena2();
+      } else if (screen === 'arena3') {
+        initArena3();
+      } else if (screen === 'arena4') {
+        initArena4();
+      }
+      render();
+    }
+
+    // Arena 1 Functions
+function initArena1() {
+  // Fungsi untuk mengacak array
+  const shuffle = (array) => [...array].sort(() => Math.random() - 0.5);
+
+  gameState.arena1 = {
+    showIntro: true,
+    // Mengacak istilah dan definisi secara independen agar tidak sejajar
+    shuffledTerms: shuffle(arena1Data.terms),
+    shuffledDefinitions: shuffle(arena1Data.definitions),
+    player1: {
+      selectedTerm: null,
+      selectedDefinition: null,
+      matches: {},
+      correctMatches: 0
+    },
+    player2: {
+      selectedTerm: null,
+      selectedDefinition: null,
+      matches: {},
+      correctMatches: 0
+    },
+    startTime: null,
+    timeElapsed: 0,
+    timerInterval: null
+  };
+}
+    function startArena1Mission() {
+      playSound('click');
+      gameState.arena1.showIntro = false;
+      gameState.arena1.startTime = Date.now();
+      
+      gameState.arena1.timerInterval = setInterval(() => {
+        gameState.arena1.timeElapsed = Math.floor((Date.now() - gameState.arena1.startTime) / 1000);
+        const timerEl = document.getElementById('arena1-timer');
+        if (timerEl) {
+          const minutes = Math.floor(gameState.arena1.timeElapsed / 60);
+          const seconds = gameState.arena1.timeElapsed % 60;
+          timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+      }, 1000);
+      
+      render();
+    }
+
+function selectTerm(termId, player) {
+  playSound('click');
+  if (gameState.arena1[player].matches[termId]) return;
+
+  // Tangkap elemen scroll sebelum render
+  const scrollId = gameState.mode === 'multi' ? `scroll-${player}` : 'arena1-scroll-wrapper';
+  const scrollEl = document.getElementById(scrollId);
+  const currentScroll = scrollEl ? scrollEl.scrollTop : 0;
+
+  gameState.arena1[player].selectedTerm = termId;
+
+  if (gameState.arena1[player].selectedDefinition) {
+    const defId = gameState.arena1[player].selectedDefinition;
+    gameState.arena1[player].matches[termId] = defId;
+    gameState.arena1[player].selectedTerm = null;
+    gameState.arena1[player].selectedDefinition = null;
+
+    if (termId === defId) {
+      gameState.arena1[player].correctMatches++;
+      playSound('correct');
+    } else {
+      playSound('incorrect');
+    }
+  }
+
+  render();
+
+  // Kembalikan posisi scroll setelah render
+  const newScrollEl = document.getElementById(scrollId);
+  if (newScrollEl) newScrollEl.scrollTop = currentScroll;
+}
+function selectDefinition(defId, player) {
+  playSound('click');
+  if (Object.values(gameState.arena1[player].matches).includes(defId)) return;
+
+  // Tangkap elemen scroll sebelum render
+  const scrollId = gameState.mode === 'multi' ? `scroll-${player}` : 'arena1-scroll-wrapper';
+  const scrollEl = document.getElementById(scrollId);
+  const currentScroll = scrollEl ? scrollEl.scrollTop : 0;
+
+  gameState.arena1[player].selectedDefinition = defId;
+
+  if (gameState.arena1[player].selectedTerm) {
+    const termId = gameState.arena1[player].selectedTerm;
+    gameState.arena1[player].matches[termId] = defId;
+    gameState.arena1[player].selectedTerm = null;
+    gameState.arena1[player].selectedDefinition = null;
+
+    if (termId === defId) {
+      gameState.arena1[player].correctMatches++;
+      playSound('correct');
+    } else {
+      playSound('incorrect');
+    }
+  }
+
+  render();
+
+  // Kembalikan posisi scroll setelah render
+  const newScrollEl = document.getElementById(scrollId);
+  if (newScrollEl) newScrollEl.scrollTop = currentScroll;
+}
+    function completeArena1Mission() {
+      playSound('click');
+      clearInterval(gameState.arena1.timerInterval);
+      
+      const p1Trees = gameState.arena1.player1.correctMatches;
+      const p2Trees = gameState.arena1.player2.correctMatches;
+      
+      let winner = p1Trees > p2Trees ? 'player1' : 
+                   p2Trees > p1Trees ? 'player2' : 
+                   'player1';
+      
+      const p1Score = Math.round((p1Trees / 10) * 100);
+      const p2Score = Math.round((p2Trees / 10) * 100);
+      
+      gameState.scores.player1 += p1Score;
+      gameState.scores.player2 += p2Score;
+      
+      if (p1Trees > p2Trees) {
+        gameState.diamonds.player1 += 1;
+      } else if (p2Trees > p1Trees) {
+        gameState.diamonds.player2 += 1;
+      }
+      
+      gameState.arenaProgress[0] = true;
+      
+      setTimeout(() => {
+        navigateTo('arena1-results');
+      }, 500);
+    }
+
+    // Arena 2 Functions
+    function initArena2() {
+      const shuffledAnswers = {};
+      const answers = [44, 154, 62.8, 14, 314, 28, 314, 220, 21, 125.6];
+      const shuffled = [...answers].sort(() => Math.random() - 0.5);
+      
+      arena2Islands.forEach((island, index) => {
+        shuffledAnswers[island.id] = shuffled[index];
+      });
+      
+      gameState.arena2 = {
+        showIntro: true,
+        phase: 'initial',
+        memorizeTime: 60,
+        islandAnswers: shuffledAnswers,
+        currentQuestion: null,
+        questionIndex: 0,
+        playerTurn: null,
+        answering: false,
+        answerTime: 10,
+        answerTimer: null,
+        ownedIslands: { player1: [], player2: [] },
+        startTime: null,
+        timeElapsed: 0,
+        timerInterval: null,
+        correctAnswers: { player1: 0, player2: 0 }
+      };
+    }
+
+    function startMemorizePhase() {
+      playSound('click');
+      gameState.arena2.showIntro = false;
+      gameState.arena2.phase = 'memorize';
+      gameState.arena2.startTime = Date.now();
+      gameState.arena2.timeElapsed = 0;
+      
+      render();
+      
+      setTimeout(() => {
+        gameState.arena2.phase = 'questions';
+        nextArena2Question();
+      }, 60000);
+      
+      gameState.arena2.timerInterval = setInterval(() => {
+        if (gameState.arena2.phase === 'memorize') {
+          gameState.arena2.timeElapsed = Math.floor((Date.now() - gameState.arena2.startTime) / 1000);
+          const remaining = 60 - gameState.arena2.timeElapsed;
+          const timerEl = document.getElementById('arena2-timer');
+          if (timerEl) {
+            timerEl.textContent = `${remaining}s`;
+          }
+          if (remaining <= 0) {
+            clearInterval(gameState.arena2.timerInterval);
+            gameState.arena2.phase = 'questions';
+            nextArena2Question();
+          }
+        }
+      }, 1000);
+    }
+
+    function nextArena2Question() {
+      if (gameState.arena2.questionIndex >= arena2Questions.length) {
+        showArena2Results();
+        return;
+      }
+      
+      gameState.arena2.currentQuestion = arena2Questions[gameState.arena2.questionIndex];
+      gameState.arena2.playerTurn = null;
+      gameState.arena2.answering = false;
+      render();
+    }
+
+    function selectPlayerArena2(player) {
+      playSound('click');
+      if (gameState.arena2.answering) return;
+      
+      gameState.arena2.playerTurn = player;
+      gameState.arena2.answering = true;
+      gameState.arena2.answerTime = 10;
+      
+      gameState.arena2.answerTimer = setInterval(() => {
+        gameState.arena2.answerTime--;
+        const timerEl = document.getElementById('answer-timer');
+        if (timerEl) {
+          timerEl.textContent = `⏱️ ${gameState.arena2.answerTime}s`;
+        }
+        
+        if (gameState.arena2.answerTime <= 0) {
+          clearInterval(gameState.arena2.answerTimer);
+          showNotification('⏰ Waktu Habis!', 'error');
+          gameState.arena2.questionIndex++;
+          nextArena2Question();
+        }
+      }, 1000);
+      
+      render();
+    }
+
+    function selectIsland(islandId) {
+      playSound('click');
+      if (!gameState.arena2.answering) return;
+      
+      clearInterval(gameState.arena2.answerTimer);
+      
+      const correctAnswer = gameState.arena2.currentQuestion.answer;
+      const selectedAnswer = gameState.arena2.islandAnswers[islandId];
+      const player = gameState.arena2.playerTurn;
+      
+      if (selectedAnswer === correctAnswer) {
+        gameState.arena2.ownedIslands[player].push(islandId);
+        gameState.arena2.correctAnswers[player]++;
+        playSound('correct');
+        showNotification('✅ Jawaban Benar! Pulau didapat! 🏝️', 'success');
+      } else {
+        playSound('incorrect');
+        const islandEl = document.querySelector(`[data-island-id="${islandId}"]`);
+        if (islandEl) {
+          islandEl.classList.add('shake', 'blink');
+          setTimeout(() => {
+            islandEl.classList.remove('shake', 'blink');
+          }, 500);
+        }
+        showNotification('❌ Jawaban Salah!', 'error');
+      }
+      
+      gameState.arena2.questionIndex++;
+      setTimeout(() => nextArena2Question(), 1500);
+    }
+
+    function showArena2Results() {
+      clearInterval(gameState.arena2.timerInterval);
+      
+      const p1Islands = gameState.arena2.ownedIslands.player1.length;
+      const p2Islands = gameState.arena2.ownedIslands.player2.length;
+      
+      let winner = p1Islands > p2Islands ? 'player1' : 
+                   p2Islands > p1Islands ? 'player2' : 
+                   'player1';
+      
+      const winnerScore = Math.round((gameState.arena2.correctAnswers[winner] / 10) * 100);
+      gameState.scores[winner] += winnerScore;
+      gameState.diamonds[winner] += 1;
+      gameState.arenaProgress[1] = true;
+      
+      setTimeout(() => {
+        navigateTo('arena2-results');
+      }, 500);
+    }
+
+    // Arena 3 Functions
+    function initArena3() {
+      gameState.arena3 = {
+        showIntro: true,
+        activePlayer: null,
+        selectedClue: null,
+        answers: {},
+        startTime: null,
+        timeElapsed: 0,
+        timerInterval: null,
+        correctAnswers: { player1: 0, player2: 0 }
+      };
+    }
+
+    function startArena3Mission() {
+      playSound('click');
+      gameState.arena3.showIntro = false;
+      gameState.arena3.startTime = Date.now();
+      
+      gameState.arena3.timerInterval = setInterval(() => {
+        gameState.arena3.timeElapsed = Math.floor((Date.now() - gameState.arena3.startTime) / 1000);
+        const timerEl = document.getElementById('arena3-timer');
+        if (timerEl) {
+          const minutes = Math.floor(gameState.arena3.timeElapsed / 60);
+          const seconds = gameState.arena3.timeElapsed % 60;
+          timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+      }, 1000);
+      
+      render();
+    }
+
+    function selectPlayerArena3(player) {
+      playSound('click');
+      gameState.arena3.activePlayer = player;
+      render();
+    }
+
+    function selectClue(clueId) {
+      playSound('click');
+      if (!gameState.arena3.activePlayer) {
+        showNotification('⚠️ Pilih pemain terlebih dahulu!', 'error');
+        return;
+      }
+      
+      if (gameState.arena3.answers[clueId]) {
+        showNotification('⚠️ Soal sudah dijawab!', 'error');
+        return;
+      }
+      
+      gameState.arena3.selectedClue = clueId;
+      render();
+    }
+
+    function submitCrosswordAnswer() {
+      playSound('click');
+      const input = document.getElementById('crossword-answer-input');
+      if (!input || !input.value.trim()) {
+        showNotification('⚠️ Masukkan jawaban!', 'error');
+        return;
+      }
+      
+      const answer = input.value.trim().toUpperCase().replace(/\s/g, '');
+      const clue = crosswordData.clues.find(c => c.id === gameState.arena3.selectedClue);
+      
+      const isCorrect = answer === clue.answer;
+      
+      gameState.arena3.answers[clue.id] = {
+        answer: answer,
+        correct: isCorrect,
+        player: gameState.arena3.activePlayer
+      };
+      
+      if (isCorrect) {
+        gameState.arena3.correctAnswers[gameState.arena3.activePlayer]++;
+        playSound('correct');
+        showNotification('✅ Jawaban Benar! 🌲', 'success');
+      } else {
+        playSound('incorrect');
+        showNotification(`❌ Jawaban Salah! Jawaban: ${clue.answer}`, 'error');
+      }
+      
+      gameState.arena3.selectedClue = null;
+      gameState.arena3.activePlayer = null;
+      
+      if (Object.keys(gameState.arena3.answers).length === crosswordData.clues.length) {
+        clearInterval(gameState.arena3.timerInterval);
+        setTimeout(() => showArena3Results(), 1000);
+      }
+      
+      render();
+    }
+
+    function showArena3Results() {
+      const p1Correct = gameState.arena3.correctAnswers.player1;
+      const p2Correct = gameState.arena3.correctAnswers.player2;
+      
+      let winner = p1Correct > p2Correct ? 'player1' : 
+                   p2Correct > p1Correct ? 'player2' : 
+                   'player1';
+      
+      const winnerScore = Math.round((gameState.arena3.correctAnswers[winner] / 7) * 100);
+      gameState.scores[winner] += winnerScore;
+      gameState.diamonds[winner] += 1;
+      gameState.arenaProgress[2] = true;
+      
+      setTimeout(() => {
+        navigateTo('arena3-results');
+      }, 500);
+    }
+
+function renderArena3() {
+        if (gameState.arena3.showIntro) {
+            return renderArena3Intro();
+        }
+
+        const fontSize = config.font_size || defaultConfig.font_size;
+        const fontFamily = config.font_family || defaultConfig.font_family;
+        const textColor = config.text_color || defaultConfig.text_color;
+
+        return `
+            <div class="w-full h-full overflow-auto crossword-bg" style="font-family: '${fontFamily}', sans-serif;">
+                <div class="min-h-full py-6 px-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="glass-panel px-6 py-3 neon-border" style="border-radius: 20px;">
+                            <h3 style="font-size: ${fontSize * 1.25}px; color: #FFFFFF; font-weight: 800;">🌲 Arena 3: Crossword Island</h3>
+                        </div>
+                        <div class="glass-panel px-6 py-3 neon-border" style="border-radius: 20px;">
+                            <p style="font-size: ${fontSize * 1.5}px; color: #FFD700; font-weight: 800;">⏱️ <span id="arena3-timer">00:00</span></p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 mb-6">
+                        <div class="glass-panel p-4 flex items-center gap-3 flex-1" style="border-radius: 16px;">
+                            <div style="font-size: ${fontSize * 2}px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+                            <div>
+                                <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 700;">${gameState.player1.name}</p>
+                                <p style="font-size: ${fontSize * 0.875}px; color: #2ECC71;">🌲 Benar: ${gameState.arena3.correctAnswers.player1}</p>
+                            </div>
+                        </div>
+                        <div class="glass-panel p-4 flex items-center gap-3 flex-1" style="border-radius: 16px;">
+                            <div style="font-size: ${fontSize * 2}px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+                            <div>
+                                <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 700;">${gameState.player2.name}</p>
+                                <p style="font-size: ${fontSize * 0.875}px; color: #FF6B6B;">🌲 Benar: ${gameState.arena3.correctAnswers.player2}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-8">
+                        <div class="col-span-2">
+                            <h4 style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 800; margin-bottom: 16px; text-align: center;">🧩 PAPAN TTS</h4>
+                            <div class="glass-panel p-8" style="border-radius: 24px; display: inline-block;">
+                                <div style="display: grid; grid-template-columns: repeat(13, 40px); gap: 2px;">
+                                    ${crosswordData.grid.map((row, rowIndex) =>
+                                        row.map((cell, colIndex) => {
+                                            if (cell === null) {
+                                                return '<div class="crossword-cell blocked"></div>';
+                                            }
+
+                                            const clueStart = crosswordData.clues.find(c => c.row === rowIndex && c.col === colIndex);
+                                            const clueNumber = clueStart ? clueStart.number : '';
+                                            const difficulty = clueStart ? clueStart.difficulty : '';
+
+                                            let cellContent = '';
+                                            let cellClass = 'crossword-cell';
+
+                                            crosswordData.clues.forEach(clue => {
+                                                const answerData = gameState.arena3.answers[clue.id];
+                                                if (answerData) {
+                                                    if (clue.direction === 'across' && rowIndex === clue.row) {
+                                                        const idx = colIndex - clue.col;
+                                                        if (idx >= 0 && idx < clue.answer.length) {
+                                                            cellContent = answerData.answer[idx] || '';
+                                                            cellClass += answerData.correct ? ' correct' : ' incorrect';
+                                                        }
+                                                    } else if (clue.direction === 'down' && colIndex === clue.col) {
+                                                        const idx = rowIndex - clue.row;
+                                                        if (idx >= 0 && idx < clue.answer.length) {
+                                                            cellContent = answerData.answer[idx] || '';
+                                                            if (!cellClass.includes('correct')) {
+                                                                cellClass += answerData.correct ? ' correct' : ' incorrect';
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            });
+
+                                            return `
+                                                <div class="${cellClass}" style="position: relative;">
+                                                    ${clueNumber ? `<span class="cell-number ${difficulty}" style="position: absolute; top: 2px; left: 2px; line-height: 1;">${clueNumber}</span>` : ''}
+                                                    ${cellContent}
+                                                </div>
+                                            `;
+                                        }).join('')
+                                    ).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 800; margin-bottom: 16px; text-align: center;">📝 SOAL TTS</h4>
+                            
+                            ${!gameState.arena3.activePlayer ? `
+                                <div class="glass-panel p-6 mb-6 text-center" style="border-radius: 20px;">
+                                    <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 700; margin-bottom: 12px;">👤 Pilih Pemain:</p>
+                                    <div class="flex gap-4 justify-center">
+                                        <button onclick="selectPlayerArena3('player1')" class="btn-primary px-6 py-4" style="border-radius: 20px;">
+                                            <div style="font-size: ${fontSize * 2}px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+                                        </button>
+                                        <button onclick="selectPlayerArena3('player2')" class="btn-primary px-6 py-4" style="border-radius: 20px;">
+                                            <div style="font-size: ${fontSize * 2}px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+                                        </button>
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="glass-panel p-6 mb-6 text-center neon-border" style="border-radius: 20px; background: rgba(46, 204, 113, 0.15);">
+                                    <div style="font-size: ${fontSize * 2.5}px; margin-bottom: 8px;">
+                                        ${avatars.find(a => a.id === gameState[gameState.arena3.activePlayer].avatar)?.emoji}
+                                    </div>
+                                    <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 800;">${gameState[gameState.arena3.activePlayer].name}</p>
+                                </div>
+                            `}
+
+                            <div style="max-height: 500px; overflow-y: auto;">
+                                ${crosswordData.clues.map(clue => {
+                                    const answered = gameState.arena3.answers[clue.id];
+                                    const isActive = gameState.arena3.selectedClue === clue.id;
+                                    return `
+                                        <div onclick="selectClue(${clue.id})" class="clue-item ${answered ? 'answered' : ''} ${isActive ? 'active' : ''}" style="cursor: ${answered ? 'default' : 'pointer'};">
+                                            <div class="flex items-start gap-3">
+                                                <span style="color: ${clue.difficulty === 'easy' ? '#FFD700' : clue.difficulty === 'medium' ? '#3498DB' : '#E74C3C'}; font-weight: 800;">
+                                                    ${clue.difficulty === 'easy' ? '⭐' : clue.difficulty === 'medium' ? '⭐⭐' : '⭐⭐⭐'}
+                                                </span>
+                                                <div style="flex: 1;">
+                                                    <p style="font-size: ${fontSize * 0.875}px; color: ${textColor}; font-weight: 700;">${clue.number}. ${clue.direction === 'across' ? 'Mendatar' : 'Menurun'}</p>
+                                                    <p style="font-size: ${fontSize * 0.75}px; color: ${textColor}; opacity: 0.8;">${clue.clue}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    ${gameState.arena3.selectedClue ? `
+                        <div class="modal-overlay">
+                            <div class="modal-content glass-panel p-10 neon-border scale-in" style="border-radius: 40px; max-width: 700px;">
+                                <div class="text-center mb-8">
+                                    ${(() => {
+                                        const clue = crosswordData.clues.find(c => c.id === gameState.arena3.selectedClue);
+                                        return `
+                                            <h3 style="font-size: ${fontSize * 1.5}px; color: ${textColor}; font-weight: 800;">Soal ${clue.number}</h3>
+                                            <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; margin-top: 10px;">${clue.clue}</p>
+                                        `;
+                                    })()}
+                                </div>
+                                <input type="text" id="crossword-answer-input" class="w-full px-5 py-4 input-field mb-6" style="border-radius: 20px; text-transform: uppercase;" placeholder="Ketik jawaban...">
+                                <div class="flex gap-4 justify-center">
+                                    <button onclick="gameState.arena3.selectedClue = null; render();" class="btn-secondary px-8 py-4" style="border-radius: 24px;">❌ Batal</button>
+                                    <button onclick="submitCrosswordAnswer()" class="btn-primary px-12 py-4" style="border-radius: 24px;">✅ Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderArena3Intro() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      return `
+        <div class="modal-overlay" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="modal-content glass-panel p-10 neon-border scale-in" style="border-radius: 40px; max-width: 1000px;">
+            <div class="text-center mb-8">
+              <div style="font-size: 120px; margin-bottom: 20px;" class="floating">
+                 <div style="display: flex; justify-content: center; align-items: center; width: 100%;"><img src="P1.png" style="width: auto; height: auto; object-fit: contain;"></div>   
+              </div>
+              <h2 class="title-glow mb-4" style="font-size: ${fontSize * 2.5}px; color: ${textColor};">
+                Arena 3: Crossword Island
+              </h2>
+              <h3 style="font-size: ${fontSize * 1.5}px; color: #27AE60; font-weight: 700;">
+                Plant the Trees - Isi TTS Lingkaran!
+              </h3>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(39, 174, 96, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #FFD700; font-weight: 800; margin-bottom: 16px;">📋 MISI ARENA 3:</h4>
+              <p style="font-size: ${fontSize}px; color: ${textColor}; line-height: 1.8;">
+                Isi Teka-Teki Silang (TTS) tentang busur, juring, dan tembereng lingkaran! Setiap jawaban benar = 1 pohon ditanam di pulau.
+              </p>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(46, 204, 113, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #2ECC71; font-weight: 800; margin-bottom: 16px;">📚 RINGKASAN MATERI BUSUR, JURING & TEMBERENG:</h4>
+              <div style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2;">
+                <p><strong>• Panjang Busur:</strong> L_busur = (θ/360°) × 2πr atau (θ/360°) × πd</p>
+                <p><strong>• Luas Juring:</strong> L_juring = (θ/360°) × πr²</p>
+                <p><strong>• Luas Tembereng:</strong> L_tembereng = L_juring - L_segitiga</p>
+                <p><strong>• Hubungan:</strong> 2 busur sama panjang → 2 juring luasnya sama</p>
+                <p><strong>Contoh:</strong> Jika r = 21 cm, θ = 60° (π=22/7), maka:</p>
+                <p style="padding-left: 20px;">- Panjang busur = (60°/360°) × 2 × 22/7 × 21 = 22 cm</p>
+                <p style="padding-left: 20px;">- Luas juring = (60°/360°) × 22/7 × 21² = 231 cm²</p>
+              </div>
+            </div>
+            
+            <div class="glass-panel p-6 mb-8" style="border-radius: 20px; background: rgba(39, 174, 96, 0.1);">
+              <h4 style="font-size: ${fontSize * 1.125}px; color: #27AE60; font-weight: 800; margin-bottom: 12px;">🎮 CARA BERMAIN:</h4>
+              <ol style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2; padding-left: 20px;">
+                <li>Tekan avatar masing-masing jika akan menjawab soal</li>
+                <li>Klik soal TTS dari daftar soal di sebalah kanan</li>
+                <li>Ketik jawaban (tanpa spasi, contoh: ENAMBELAS)</li>
+                <li>Submit jawaban - jika benar, huruf muncul di papan TTS dengan warna hijau</li>
+                <li>Jika salah, huruf muncul di papan TTS dengan warna merah</li>
+                <li>Bergantian pemain hingga semua soal terjawab</li>
+              </ol>
+            </div>
+            
+            <div class="glass-panel p-6 mb-8" style="border-radius: 20px; background: rgba(255, 215, 0, 0.1);">
+              <h4 style="font-size: ${fontSize * 1.125}px; color: #FFD700; font-weight: 800; margin-bottom: 12px;">🏆 ATURAN MENANG:</h4>
+              <ul style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2; padding-left: 20px;">
+                <li>Pemain dengan jawaban benar terbanyak menang</li>
+                <li>Jika seri, dilihat dari waktu penyelesaian</li>
+                <li>Tingkat kesulitan: <span style="color: #FFD700;">⭐ Mudah</span>, <span style="color: #3498DB;">⭐⭐ Sedang</span>, <span style="color: #E74C3C;">⭐⭐⭐ Sulit</span></li>
+              </ul>
+            </div>
+            
+            <div class="text-center">
+              <button onclick="startArena3Mission()" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                🚀 Mulai Selesaikan Misi!
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArena3Results() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const p1Correct = gameState.arena3.correctAnswers.player1;
+      const p2Correct = gameState.arena3.correctAnswers.player2;
+      
+      const winner = p1Correct > p2Correct ? gameState.player1 : 
+                     p2Correct > p1Correct ? gameState.player2 : 
+                     gameState.player1;
+      
+      return `
+        <div class="modal-overlay" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="modal-content glass-panel p-10 neon-border scale-in" style="border-radius: 40px; max-width: 900px;">
+            <div class="text-center mb-8">
+              <div style="font-size: 120px; margin-bottom: 20px;" class="floating">🏆</div>
+              <h2 class="title-glow mb-4" style="font-size: ${fontSize * 2.5}px; color: ${textColor};">
+                Hasil Arena 3: Crossword Island
+              </h2>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8 neon-border" style="border-radius: 24px; background: rgba(39, 174, 96, 0.15);">
+              <h3 style="font-size: ${fontSize * 1.75}px; color: #FFD700; font-weight: 800; margin-bottom: 16px; text-align: center;">🎉 PEMENANG ARENA 3</h3>
+              <div class="text-center">
+                <div style="font-size: ${fontSize * 5}px; margin-bottom: 16px;">${avatars.find(a => a.id === winner.avatar)?.emoji}</div>
+                <p style="font-size: ${fontSize * 1.5}px; color: ${textColor}; font-weight: 800; margin-bottom: 8px;">${winner.teamName}</p>
+                <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; margin-bottom: 16px;">${winner.school}</p>
+                <div class="glass-panel p-6 inline-block" style="border-radius: 20px; background: rgba(255, 215, 0, 0.2);">
+                  <p style="font-size: ${fontSize * 2}px; color: #2ECC71; font-weight: 800;">
+                    🌲 ${Math.max(p1Correct, p2Correct)} Pohon Ditanam
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(22, 151, 234, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #00CED1; font-weight: 800; margin-bottom: 16px;">📊 Detail Hasil:</h4>
+              <div class="grid grid-cols-2 gap-6">
+                <div class="text-center">
+                  <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+                  <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700; margin-bottom: 8px;">${gameState.player1.name}</p>
+                  <p style="font-size: ${fontSize * 1.75}px; color: #2ECC71; font-weight: 800;">✅ ${p1Correct} Benar</p>
+                </div>
+                <div class="text-center">
+                  <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+                  <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700; margin-bottom: 8px;">${gameState.player2.name}</p>
+                  <p style="font-size: ${fontSize * 1.75}px; color: #FF6B6B; font-weight: 800;">✅ ${p2Correct} Benar</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(46, 204, 113, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.125}px; color: #2ECC71; font-weight: 800; margin-bottom: 16px;">📚 Pembahasan Jawaban TTS:</h4>
+              <div style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2; max-height: 250px; overflow-y: auto;">
+                ${crosswordData.clues.map((clue, i) => `
+                  <p style="margin-bottom: 8px;">
+                    <strong>${clue.number}. ${clue.direction === 'across' ? 'Mendatar' : 'Menurun'}:</strong> ${clue.clue}<br>
+                    <span style="color: #2ECC71; font-weight: 700;">✓ Jawaban: ${clue.answer}</span>
+                  </p>
+                `).join('')}
+              </div>
+            </div>
+            
+            <div class="text-center">
+              <button onclick="navigateTo('map')" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                🗺️ Kembali ke Peta
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Arena 4 Functions
+    function initArena4() {
+      gameState.arena4 = {
+        showIntro: true,
+        gameStarted: false,
+        positions: { player1: 0, player2: 0 },
+        money: { player1: 0, player2: 0 },
+        safePoints: { player1: 0, player2: 0 },
+        currentPlayer: 'player1',
+        diceValue: 1,
+        isRolling: false,
+        showQuestion: false,
+        currentQuestion: null,
+        usedHelp: { player1: false, player2: false },
+        gameOver: { player1: false, player2: false },
+        startTime: null,
+        timeElapsed: 0,
+        timerInterval: null,
+        maxTime: 600
+      };
+    }
+
+    function startArena4Mission() {
+      playSound('click');
+      gameState.arena4.showIntro = false;
+      render();
+    }
+
+    function rollInitialDice() {
+      playSound('click');
+      const p1Roll = Math.floor(Math.random() * 6) + 1;
+      const p2Roll = Math.floor(Math.random() * 6) + 1;
+      
+      if (p1Roll === p2Roll) {
+        showNotification('🎲 Seri! Lempar lagi...', 'info');
+        setTimeout(rollInitialDice, 1500);
+        return;
+      }
+      
+      gameState.arena4.currentPlayer = p1Roll > p2Roll ? 'player1' : 'player2';
+      gameState.arena4.gameStarted = true;
+      gameState.arena4.startTime = Date.now();
+      
+      gameState.arena4.timerInterval = setInterval(() => {
+        gameState.arena4.timeElapsed = Math.floor((Date.now() - gameState.arena4.startTime) / 1000);
+        
+        if (gameState.arena4.timeElapsed >= gameState.arena4.maxTime) {
+          clearInterval(gameState.arena4.timerInterval);
+          showArena4Results();
+        }
+        
+        const timerEl = document.getElementById('arena4-timer');
+        if (timerEl) {
+          const remaining = gameState.arena4.maxTime - gameState.arena4.timeElapsed;
+          const minutes = Math.floor(remaining / 60);
+          const seconds = remaining % 60;
+          timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+      }, 1000);
+      
+      showNotification(`🎲 ${gameState[gameState.arena4.currentPlayer].name} mulai duluan! (${p1Roll} vs ${p2Roll})`, 'success');
+      render();
+    }
+
+function rollDice() {
+  playSound('click');
+  if (gameState.arena4.isRolling || gameState.arena4.showQuestion) return;
+  
+  const currentPlayer = gameState.arena4.currentPlayer;
+  if (gameState.arena4.gameOver[currentPlayer]) {
+    showNotification('⚠️ Pemain ini sudah Game Over!', 'error');
+    switchPlayer();
+    return;
+  }
+  
+  gameState.arena4.isRolling = true; // Dadu mulai berputar
+  
+  const diceEl = document.querySelector('.dice-inner');
+  if (diceEl) {
+    diceEl.classList.add('rolling');
+  }
+  
+  setTimeout(() => {
+    const diceValue = Math.floor(Math.random() * 6) + 1;
+    gameState.arena4.diceValue = diceValue;
+    
+    // MATIKAN isRolling DI SINI agar render() tidak memutar dadu lagi
+    gameState.arena4.isRolling = false; 
+    
+    if (diceEl) {
+      diceEl.classList.remove('rolling');
+      updateDiceRotation(diceValue);
+    }
+    
+    // Jalankan pergerakan pion
+    movePlayer(diceValue);
+  }, 1000); // Ubah 5000 menjadi 1000 (1 detik saja)
+  
+  render();
+}
+
+    function updateDiceRotation(value) {
+      const diceEl = document.querySelector('.dice-inner');
+      if (!diceEl) return;
+      
+      const rotations = {
+        1: 'rotateX(0deg) rotateY(0deg)',
+        2: 'rotateX(0deg) rotateY(90deg)',
+        3: 'rotateX(0deg) rotateY(180deg)',
+        4: 'rotateX(0deg) rotateY(-90deg)',
+        5: 'rotateX(-90deg) rotateY(0deg)',
+        6: 'rotateX(90deg) rotateY(0deg)'
+      };
+      
+      diceEl.style.transform = rotations[value];
+    }
+
+function movePlayer(steps) {
+  const currentPlayer = gameState.arena4.currentPlayer;
+  let movedSteps = 0;
+
+  // JANGAN gunakan gameState.arena4.isRolling = true di sini 
+  // agar dadu tidak ikut berputar saat pion jalan.
+  // Flag isRolling sudah dimatikan di dalam rollDice()
+
+  const moveInterval = setInterval(() => {
+    if (movedSteps < steps) {
+      const currentPos = gameState.arena4.positions[currentPlayer];
+      
+      if (currentPos < 24) {
+        gameState.arena4.positions[currentPlayer]++;
+        movedSteps++;
+        playSound('click'); 
+        render(); 
+      } else {
+        clearInterval(moveInterval);
+        finalizeMove();
+      }
+    } else {
+      clearInterval(moveInterval);
+      finalizeMove();
+    }
+  }, 300);
+
+  // Fungsi ini HARUS berada di dalam movePlayer
+  function finalizeMove() {
+    const finalPos = gameState.arena4.positions[currentPlayer];
+    const snakesLadders = {
+      2: 7, 5: 1, 8: 14, 11: 4, 15: 21, 17: 10, 20: 13, 23: 16
+    };
+
+    if (snakesLadders[finalPos]) {
+      setTimeout(() => {
+        gameState.arena4.positions[currentPlayer] = snakesLadders[finalPos];
+        render();
+        prepareQuestion();
+      }, 600);
+    } else {
+      prepareQuestion();
+    }
+  }
+
+  // Fungsi ini HARUS berada di dalam movePlayer
+  function prepareQuestion() {
+    setTimeout(() => {
+      const currentPos = gameState.arena4.positions[currentPlayer];
+      const questionIndex = currentPos % arena4Questions.length;
+
+      gameState.arena4.currentQuestion = arena4Questions[questionIndex];
+      gameState.arena4.showQuestion = true;
+      // Pastikan isRolling tetap false agar dadu tidak berputar saat soal muncul
+      gameState.arena4.isRolling = false; 
+      render();
+    }, 400);
+  }
+}
+
+    function answerArena4Question(playerAnswer) {
+      playSound('click');
+      const currentPlayer = gameState.arena4.currentPlayer;
+      const question = gameState.arena4.currentQuestion;
+      const isCorrect = playerAnswer === question.answer;
+      
+      const position = gameState.arena4.positions[currentPlayer];
+      const cellValue = (position + 1) * 40000;
+      
+      if (isCorrect) {
+        gameState.arena4.money[currentPlayer] = cellValue;
+        
+        if ([4, 9, 19].includes(position)) {
+          gameState.arena4.safePoints[currentPlayer] = position;
+        }
+        
+        playSound('correct');
+        showNotification('✅ Jawaban Benar! 💰', 'success');
+        
+        if (position === 24) {
+          clearInterval(gameState.arena4.timerInterval);
+          setTimeout(() => showArena4Results(), 1500);
+          return;
+        }
+} else {
+      gameState.arena4.gameOver[currentPlayer] = true;
+      
+      // --- LOGIKA BARU: Cari titik aman terdekat secara otomatis ---
+      // Daftar index titik aman: Kotak 1(0), Kotak 5(4), Kotak 10(9), Kotak 20(19)
+      const safePointsList = [0, 4, 9, 19]; 
+      let safePos = 0; // Default kembali ke Kotak 1
+      
+      // Cek satu per satu titik aman
+      for (let i = 0; i < safePointsList.length; i++) {
+        // Jika posisi pemain lebih jauh dari titik aman ini, maka ini jadi titik aman barunya
+        if (position > safePointsList[i]) {
+          safePos = safePointsList[i];
+        }
+      }
+      // -----------------------------------------------------------
+      
+      // Pindahkan pemain ke titik aman tersebut
+      gameState.arena4.positions[currentPlayer] = safePos;
+      
+      // Hitung ulang uangnya agar sesuai dengan Kotak Titik Aman (kalikan 40000)
+      gameState.arena4.money[currentPlayer] = (safePos + 1) * 40000;
+      
+      playSound('incorrect');
+      showNotification(`❌ Jawaban Salah! Game Over. Kembali ke Titik Aman ${safePos + 1}`, 'error');
+    }
+      
+      gameState.arena4.showQuestion = false;
+      gameState.arena4.currentQuestion = null;
+      gameState.arena4.showHintActive = false;
+      switchPlayer();
+      render();
+    }
+
+    function useHelp() {
+      playSound('click');
+      const currentPlayer = gameState.arena4.currentPlayer;
+      
+      if (gameState.arena4.usedHelp[currentPlayer]) return;
+      
+      gameState.arena4.usedHelp[currentPlayer] = true;
+      gameState.arena4.showHintActive = true;
+      
+      const answer = gameState.arena4.currentQuestion.answer;
+      showNotification(`💡 Rekomendasi: ${answer ? 'BENAR' : 'SALAH'}`, 'info');
+      render();
+    }
+
+    function switchPlayer() {
+      const nextPlayer = gameState.arena4.currentPlayer === 'player1' ? 'player2' : 'player1';
+      
+      if (gameState.arena4.gameOver.player1 && gameState.arena4.gameOver.player2) {
+        clearInterval(gameState.arena4.timerInterval);
+        showArena4Results();
+        return;
+      }
+      
+      gameState.arena4.currentPlayer = nextPlayer;
+      
+      if (gameState.arena4.gameOver[nextPlayer]) {
+        switchPlayer();
+      }
+    }
+
+function renderArena4() {
+  if (gameState.arena4.showIntro) return renderArena4Intro();
+  if (!gameState.arena4.gameStarted) return renderArena4Start();
+
+  const fontSize = config.font_size || 16;
+  const textColor = config.text_color || '#FFFFFF';
+  const isHelpUsed = gameState.arena4.usedHelp[gameState.arena4.currentPlayer];
+  const correctAns = gameState.arena4.currentQuestion?.answer;
+
+  return `
+    <div class="w-full h-screen overflow-hidden flex flex-col p-2 bg-slate-900" style="font-family: sans-serif;">
+      
+      <!-- HEADER: Dibuat tipis agar hemat tempat -->
+      <div class="flex justify-between items-center mb-2 px-4 py-1 glass-panel neon-border">
+        <h3 style="font-size: ${fontSize}px; color: #FFF; font-weight: 800;">💰 Arena 4: Billionaire</h3>
+        <p style="font-size: ${fontSize * 1.2}px; color: #FFD700; font-weight: 800;">⏱️ <span id="arena4-timer">10:00</span></p>
+      </div>
+
+      <!-- MAIN CONTENT: Dibagi dua antara Stats (Kiri/Kanan) dan Board (Tengah) -->
+      <div class="flex-1 flex gap-2 overflow-hidden">
+        
+        <!-- Stats Player 1 -->
+<div class="glass-panel p-4 flex flex-col items-center gap-3 ${gameState.arena4.currentPlayer === 'player1' ? 'active-player-highlight' : ''}" 
+     style="border-radius: 24px; min-width: 180px;">
+          <div style="font-size: ${fontSize * 2}px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+          <p class="font-bold" style="color: ${textColor}">${gameState.player1.name}</p>
+          <p class="text-xs text-blue-400">Pos: ${gameState.arena4.positions.player1 + 1}</p>
+          <div class="mt-2 p-2 bg-green-900/30 rounded-lg w-full">
+            <p class="text-green-400 font-bold">Rp ${gameState.arena4.money.player1.toLocaleString()}</p>
+          </div>
+        </div>
+
+        <!-- BOARD: Menggunakan Flex-1 agar mengisi sisa layar -->
+        <div class="flex-1 glass-panel p-2 neon-border flex flex-col overflow-hidden">
+          <div class="grid grid-cols-5 gap-1 h-full w-full">
+            ${Array.from({length: 25}, (_, i) => {
+              const cellNum = 24 - i; // Mengatur urutan dari atas ke bawah
+              const safePoints = [4, 9, 19];
+              const snakesLadders = { 2: '🪜', 5: '🐍', 8: '🪜', 11: '🐍', 15: '🪜', 17: '🐍', 20: '🐍', 23: '🐍' };
+              const p1Here = gameState.arena4.positions.player1 === cellNum;
+              const p2Here = gameState.arena4.positions.player2 === cellNum;
+              
+              return `
+                <div class="relative border border-white/10 flex flex-col items-center justify-center rounded-sm ${safePoints.includes(cellNum) ? 'bg-blue-900/20' : 'bg-white/5'}" style="min-height: 0;">
+                  <span class="absolute top-0.5 left-1 text-[10px] text-white/50 font-bold">${cellNum + 1}</span>
+                  
+                  <div class="text-lg">${snakesLadders[cellNum] || ''}</div>
+                  <div class="text-[9px] text-yellow-500 font-bold">Rp ${(cellNum + 1) * 40}</div>
+
+                  <!-- PION PEMAIN -->
+                  <div class="flex gap-0.5 mt-1">
+                    ${p1Here ? `<span class="text-sm shadow-lg">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</span>` : ''}
+                    ${p2Here ? `<span class="text-sm shadow-lg">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</span>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Stats Player 2 -->
+<div class="glass-panel p-4 flex flex-col items-center gap-3 ${gameState.arena4.currentPlayer === 'player2' ? 'active-player-highlight' : ''}" 
+     style="border-radius: 24px; min-width: 180px;">
+          <div style="font-size: ${fontSize * 2}px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+          <p class="font-bold" style="color: ${textColor}">${gameState.player2.name}</p>
+          <p class="text-xs text-red-400">Pos: ${gameState.arena4.positions.player2 + 1}</p>
+          <div class="mt-2 p-2 bg-red-900/30 rounded-lg w-full">
+            <p class="text-red-400 font-bold">Rp ${gameState.arena4.money.player2.toLocaleString()}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER: Tempat Dadu -->
+      <div class="h-24 flex items-center justify-center gap-8 py-2">
+        ${!gameState.arena4.showQuestion ? `
+          <div class="dice-3d scale-75">
+            <div class="dice-inner ${gameState.arena4.isRolling ? 'rolling' : ''}">
+               <div class="dice-face front">${gameState.arena4.diceValue}</div>
+            </div>
+          </div>
+          <button onclick="rollDice()" 
+            ${gameState.arena4.isRolling ? 'disabled' : ''} 
+            class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-8 py-3 rounded-full shadow-lg transition-all active:scale-95">
+            🎲 LEMPAR DADU
+          </button>
+        ` : '<p class="text-white animate-pulse">Menunggu Jawaban...</p>'}
+      </div>
+
+      <!-- MODAL PERTANYAAN: Dibuat compact -->
+      ${gameState.arena4.showQuestion ? `
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div class="glass-panel p-6 neon-border max-w-lg w-full text-center scale-in">
+             <p class="text-yellow-400 font-bold mb-2">PERTANYAAN UNTUK ${gameState[gameState.arena4.currentPlayer].name.toUpperCase()}</p>
+             <p class="text-white text-lg mb-6">${gameState.arena4.currentQuestion.question}</p>
+             
+             <div class="flex gap-4 justify-center mb-6">
+                <button onclick="answerArena4Question(true)" 
+                  class="px-8 py-4 rounded-xl font-bold text-white transition-all bg-green-600 hover:bg-green-500
+                  ${gameState.arena4.showHintActive && correctAns === true ? 'ring-4 ring-yellow-400 scale-110 shadow-[0_0_20px_rgba(250,204,21,0.5)]' : ''}">
+                  ✅ BENAR
+                </button>
+                <button onclick="answerArena4Question(false)" 
+                  class="px-8 py-4 rounded-xl font-bold text-white transition-all bg-red-600 hover:bg-red-500
+                  ${gameState.arena4.showHintActive && correctAns === false ? 'ring-4 ring-yellow-400 scale-110 shadow-[0_0_20px_rgba(250,204,21,0.5)]' : ''}">
+                  ❌ SALAH
+                </button>
+             </div>
+
+${!gameState.arena4.usedHelp[gameState.arena4.currentPlayer] ? `
+  <button onclick="useHelp()" class="btn-secondary px-6 py-3" style="border-radius: 12px;">
+    💡 Gunakan Bantuan (1x)
+  </button>
+             ` : '<p class="text-gray-500 text-xs italic">Bantuan telah digunakan ✨</p>'}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+    function renderArena4Intro() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      return `
+        <div class="modal-overlay" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="modal-content glass-panel p-10 neon-border scale-in" style="border-radius: 40px; max-width: 1000px;">
+            <div class="text-center mb-8">
+              <div style="font-size: 120px; margin-bottom: 20px;" class="floating">
+                  <div style="display: flex; justify-content: center; align-items: center; width: 100%;"><img src="P3.png" style="width: auto; height: auto; object-fit: contain;"></div>
+              </div>
+              <h2 class="title-glow mb-4" style="font-size: ${fontSize * 2.5}px; color: ${textColor};">
+                Arena 4: Be A Billionaire
+              </h2>
+              <h3 style="font-size: ${fontSize * 1.5}px; color: #F39C12; font-weight: 700;">
+                Final Game - Ular Tangga Matematika!
+              </h3>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(243, 156, 18, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #FFD700; font-weight: 800; margin-bottom: 16px;">📋 MISI ARENA 4:</h4>
+              <p style="font-size: ${fontSize}px; color: ${textColor}; line-height: 1.8;">
+                Mainkan ular tangga dengan soal persamaan lingkaran dan aplikasi konsep lingkaran di kehidupan! Kumpulkan uang sebanyak-banyaknya dalam waktu 10 menit untuk menjadi miliarder!
+              </p>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(46, 204, 113, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #2ECC71; font-weight: 800; margin-bottom: 16px;">📚 RINGKASAN MATERI PENGAYAAN KONSEP LINGKARAN:</h4>
+              <div style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2;">
+                <p><strong>• Persamaan Lingkaran Pusat (0,0):</strong> x² + y² = r²</p>
+                <p><strong>• Persamaan Lingkaran Pusat (a,b):</strong> (x-a)² + (y-b)² = r²</p>
+                <p><strong>• Bentuk Umum:</strong> x² + y² + Ax + By + C = 0</p>
+                <p><strong>• Pusat:</strong> (-A/2, -B/2) | <strong>Jari-jari:</strong> r = √(A²/4 + B²/4 - C)</p>
+                <p><strong>• Persamaan Garis Singgung:</strong> y - y₁ = m(x - x₁) dengan jarak pusat = r</p>
+                <p><strong>Contoh Persamaan Lingkaran:</strong> Lingkaran x² + y² = 25 memiliki pusat (0,0) dan r = 5</p>
+<p><strong>Contoh Aplikasi Konsep Lingkaran:</strong> Roda sepeda berjari-jari 14 cm yang berputar 100 kali menempuh jarak sejauh keliling x n = [2x(22/7)x14] x 100 putaran = 8.800 cm</p>
+              </div>
+            </div>
+            
+            <div class="glass-panel p-6 mb-8" style="border-radius: 20px; background: rgba(243, 156, 18, 0.1);">
+              <h4 style="font-size: ${fontSize * 1.125}px; color: #F39C12; font-weight: 800; margin-bottom: 12px;">🎮 CARA BERMAIN:</h4>
+              <ol style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2; padding-left: 20px;">
+                <li>Lempar dadu untuk menentukan siapa mulai duluan</li>
+                <li>Lempar dadu di setiap giliran untuk maju beberapa kotak</li>
+                <li>Setelah maju, jawab soal persamaan lingkaran (BENAR/SALAH)</li>
+                <li><strong>Jika Benar:</strong> Dapat uang sesuai nilai kotak (kotak × Rp 40.000,00)</li>
+                <li><strong>Jika Salah:</strong> Game Over & kembali ke Safe Point terakhir</li>
+                <li>Ada 🪜 Tangga (naik) ke kotak tertentu di bagian atas dan 🐍 Ular (turun) ke kotak tertentu bagian bawah</li>
+                <li>Safe Points 🔒: kotak 5, 10, 20 (misal jawab salah di kotak 7, maka berakhir di kotak 5)</li>
+                <li>Bantuan 💡: 1x per pemain untuk rekomendasi jawaban</li>
+              </ol>
+            </div>
+            
+            <div class="glass-panel p-6 mb-8" style="border-radius: 20px; background: rgba(255, 215, 0, 0.1);">
+              <h4 style="font-size: ${fontSize * 1.125}px; color: #FFD700; font-weight: 800; margin-bottom: 12px;">🏆 ATURAN MENANG:</h4>
+              <ul style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2; padding-left: 20px;">
+                <li>Pemain dengan uang terbanyak setelah 10 menit ATAU yang mencapai kotak 25 terlebih dahulu menang</li>
+                <li>Jika kedua pemain Game Over, pemenang ditentukan dari uang terbanyak</li>
+                <li>Setiap kotak memiliki nilai uang berbeda (kotak 25 = Rp 1.000.000,00!)</li>
+              </ul>
+            </div>
+            
+            <div class="text-center">
+              <button onclick="startArena4Mission()" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                🚀 Mulai Selesaikan Misi!
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArena4Start() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      return `
+        <div class="w-full h-full flex items-center justify-center snake-ladder-bg" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="glass-panel p-12 text-center neon-border scale-in" style="border-radius: 40px; max-width: 700px;">
+            <div style="font-size: 120px; margin-bottom: 30px;" class="floating">🎲</div>
+            
+            <h2 style="font-size: ${fontSize * 2}px; color: ${textColor}; font-weight: 800; margin-bottom: 16px;">
+              Siap untuk Memulai?
+            </h2>
+            
+            <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; margin-bottom: 32px; line-height: 1.8;">
+              Tekan tombol di bawah untuk lempar dadu awal.<br>
+              Pemain dengan angka tertinggi akan mulai duluan!
+            </p>
+            
+            <button onclick="rollInitialDice()" class="btn-primary text-white font-bold px-16 py-8 hover:scale-110 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.5}px;">
+              🎲 Lempar Dadu Untuk Memulai
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArena4Results() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const p1Money = gameState.arena4.money.player1;
+      const p2Money = gameState.arena4.money.player2;
+      
+      const winner = p1Money > p2Money ? gameState.player1 : 
+                     p2Money > p1Money ? gameState.player2 : 
+                     gameState.player1;
+      
+      return `
+        <div class="modal-overlay" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="modal-content glass-panel p-10 neon-border scale-in" style="border-radius: 40px; max-width: 900px;">
+            <div class="text-center mb-8">
+              <div style="font-size: 120px; margin-bottom: 20px;" class="floating">🏆</div>
+              <h2 class="title-glow mb-4" style="font-size: ${fontSize * 2.5}px; color: ${textColor};">
+                Hasil Arena 4: Be A Billionaire
+              </h2>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8 neon-border" style="border-radius: 24px; background: rgba(243, 156, 18, 0.15);">
+              <h3 style="font-size: ${fontSize * 1.75}px; color: #FFD700; font-weight: 800; margin-bottom: 16px; text-align: center;">🎉 PEMENANG ARENA 4</h3>
+              <div class="text-center">
+                <div style="font-size: ${fontSize * 5}px; margin-bottom: 16px;">${avatars.find(a => a.id === winner.avatar)?.emoji}</div>
+                <p style="font-size: ${fontSize * 1.5}px; color: ${textColor}; font-weight: 800; margin-bottom: 8px;">${winner.teamName}</p>
+                <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; margin-bottom: 16px;">${winner.school}</p>
+                <div class="glass-panel p-6 inline-block" style="border-radius: 20px; background: rgba(255, 215, 0, 0.2);">
+                  <p style="font-size: ${fontSize * 2.5}px; color: #2ECC71; font-weight: 800;">
+                    💰 Rp ${Math.max(p1Money, p2Money).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(22, 151, 234, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #00CED1; font-weight: 800; margin-bottom: 16px;">📊 Detail Hasil:</h4>
+              <div class="grid grid-cols-2 gap-6">
+                <div class="text-center">
+                  <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+                  <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700; margin-bottom: 8px;">${gameState.player1.name}</p>
+                  <p style="font-size: ${fontSize * 1.75}px; color: #2ECC71; font-weight: 800;">💰 Rp ${p1Money.toLocaleString()}</p>
+                  <p style="font-size: ${fontSize}px; color: ${textColor}; margin-top: 8px;">Posisi Akhir: ${gameState.arena4.positions.player1 + 1}</p>
+                </div>
+                <div class="text-center">
+                  <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+                  <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700; margin-bottom: 8px;">${gameState.player2.name}</p>
+                  <p style="font-size: ${fontSize * 1.75}px; color: #FF6B6B; font-weight: 800;">💰 Rp ${p2Money.toLocaleString()}</p>
+                  <p style="font-size: ${fontSize}px; color: ${textColor}; margin-top: 8px;">Posisi Akhir: ${gameState.arena4.positions.player2 + 1}</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="text-center">
+              <button onclick="navigateTo('map')" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                🗺️ Kembali ke Peta
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showArena4Results() {
+      const p1Money = gameState.arena4.money.player1;
+      const p2Money = gameState.arena4.money.player2;
+      
+      const winner = p1Money > p2Money ? 'player1' : 
+                     p2Money > p1Money ? 'player2' : 
+                     'player1';
+      
+      const winnerScore = Math.round((gameState.arena4.money[winner] / 1000000) * 100);
+      gameState.scores[winner] += winnerScore;
+      gameState.diamonds[winner] += 1;
+      gameState.arenaProgress[3] = true;
+      
+      setTimeout(() => {
+        navigateTo('arena4-results');
+      }, 500);
+    }
+
+    // General Functions
+    function showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 glass-panel p-6 z-50 slide-up';
+      notification.style.borderRadius = '24px';
+      notification.style.border = type === 'error' ? '2px solid #FF6B6B' : 
+                                  type === 'success' ? '2px solid #2ECC71' :
+                                  '2px solid #1697EA';
+      notification.style.minWidth = '300px';
+      notification.innerHTML = `<p style="font-size: 18px; color: white; text-align: center;">${message}</p>`;
+      document.body.appendChild(notification);
+      setTimeout(() => notification.remove(), 2500);
+    }
+
+    function selectMode(mode) {
+      playSound('click');
+      gameState.mode = mode;
+      gameState.isCPU = mode === 'single';
+      if (mode === 'single') {
+        gameState.player2.name = 'CPU';
+        gameState.player2.teamName = 'Komputer';
+      }
+      render();
+    }
+
+    function selectAvatar(player, avatarId) {
+      playSound('click');
+      const otherPlayer = player === 'player1' ? 'player2' : 'player1';
+      if (gameState[otherPlayer].avatar === avatarId) {
+        showNotification('⚠️ Avatar sudah dipilih pemain lain!', 'error');
+        return;
+      }
+      gameState[player].avatar = avatarId;
+      render();
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      playSound('click');
+      
+      const formData = new FormData(e.target);
+      
+      if (gameState.mode === 'single') {
+        gameState.player1.name = formData.get('player1_name');
+        gameState.player1.teamName = formData.get('team_name1');
+        gameState.player1.school = formData.get('school');
+        gameState.player1.class = formData.get('class');
+        gameState.player1.province = formData.get('province');
+        gameState.player1.district = formData.get('district');
+      } else {
+        gameState.player1.name = formData.get('player1_name');
+        gameState.player1.teamName = formData.get('team_name1');
+        gameState.player1.school = formData.get('school');
+        gameState.player1.class = formData.get('class');
+        gameState.player1.province = formData.get('province');
+        gameState.player1.district = formData.get('district');
+        
+        gameState.player2.name = formData.get('player2_name');
+        gameState.player2.teamName = formData.get('team_name2');
+        gameState.player2.school = formData.get('school');
+        gameState.player2.class = formData.get('class');
+        gameState.player2.province = formData.get('province');
+        gameState.player2.district = formData.get('district');
+      }
+      
+      if (!gameState.player1.avatar || (gameState.mode === 'multi' && !gameState.player2.avatar)) {
+        showNotification('⚠️ Silakan pilih avatar untuk semua pemain!', 'error');
+        return;
+      }
+      
+      if (gameState.mode === 'single' && !gameState.player2.avatar) {
+        const availableAvatars = avatars.filter(a => a.id !== gameState.player1.avatar);
+        gameState.player2.avatar = availableAvatars[Math.floor(Math.random() * availableAvatars.length)].id;
+        gameState.player2.teamName = 'Komputer';
+      }
+      
+      navigateTo('comic');
+    }
+
+    function toggleComicCheck(index) {
+      playSound('click');
+      gameState.comicChecks[index] = !gameState.comicChecks[index];
+      render();
+    }
+
+    function resetGame() {
+      playSound('click');
+      gameState = {
+        mode: null,
+        player1: { name: '', avatar: '', teamName: '', school: '', class: '', province: '', district: '' },
+        player2: { name: '', avatar: '', teamName: '', school: '', class: '', province: '', district: '' },
+        isCPU: false,
+        musicOn: gameState.musicOn,
+        comicChecks: [false, false, false],
+        arenaProgress: [false, false, false, false],
+        scores: { player1: 0, player2: 0 },
+        diamonds: { player1: 0, player2: 0 }
+      };
+      navigateTo('home');
+    }
+
+    function openArena(arenaIndex) {
+      playSound('click');
+      if (arenaIndex > 0 && !gameState.arenaProgress[arenaIndex - 1]) {
+        showNotification('🔒 Selesaikan arena sebelumnya terlebih dahulu!', 'error');
+        return;
+      }
+      
+      navigateTo(`arena${arenaIndex + 1}`);
+    }
+
+    async function saveToLeaderboard() {
+      if (!window.dataSdk) return;
+
+      const winner = gameState.diamonds.player1 > gameState.diamonds.player2 ? 'player1' : 
+                     gameState.diamonds.player2 > gameState.diamonds.player1 ? 'player2' : 
+                     gameState.scores.player1 > gameState.scores.player2 ? 'player1' : 'player2';
+
+      const record = {
+        team_name: gameState[winner].teamName,
+        school: gameState[winner].school,
+        province: gameState[winner].province,
+        district: gameState[winner].district,
+        class_name: gameState[winner].class,
+        player1_name: gameState.player1.name,
+        player2_name: gameState.player2.name,
+        avatar1: gameState.player1.avatar,
+        avatar2: gameState.player2.avatar,
+        diamonds: gameState.diamonds[winner],
+        total_score: gameState.scores[winner],
+        timestamp: new Date().toISOString()
+      };
+
+      const result = await window.dataSdk.create(record);
+      if (result.isOk) {
+        showNotification('✅ Data tersimpan di leaderboard!', 'success');
+      }
+    }
+
+    let leaderboardData = [];
+    let leaderboardFilter = 'national';
+
+    function filterLeaderboard(filter) {
+      playSound('click');
+      leaderboardFilter = filter;
+      render();
+    }
+
+    function getFilteredLeaderboard() {
+      let filtered = [...leaderboardData];
+      
+      if (leaderboardFilter === 'province' && gameState.player1.province) {
+        filtered = filtered.filter(r => r.province === gameState.player1.province);
+      } else if (leaderboardFilter === 'district' && gameState.player1.district) {
+        filtered = filtered.filter(r => r.district === gameState.player1.district);
+      } else if (leaderboardFilter === 'school' && gameState.player1.school) {
+        filtered = filtered.filter(r => r.school === gameState.player1.school);
+      }
+      
+      return filtered
+        .sort((a, b) => {
+          if (b.diamonds !== a.diamonds) return b.diamonds - a.diamonds;
+          return b.total_score - a.total_score;
+        })
+        .slice(0, 10);
+    }
+
+    // Render Functions
+    function renderHome() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const gameTitle = config.game_title || defaultConfig.game_title;
+      const gameSubtitle = config.game_subtitle || defaultConfig.game_subtitle;
+      const gameDesc = config.game_description || defaultConfig.game_description;
+      const startText = config.start_button_text || defaultConfig.start_button_text;
+      
+      return `
+        <div class="w-full h-full flex items-center justify-center relative overflow-auto futuristic-bg">
+          <div class="absolute top-6 right-6 z-20">
+            <button onclick="toggleMusic()" class="music-btn glass-panel neon-border ${gameState.musicOn ? 'active' : ''}">
+              ${gameState.musicOn ? '🔊' : '🔇'}
+            </button>
+          </div>
+          
+<div class="text-center z-10 px-6 max-w-4xl w-full">
+              <div class="globe-icon mb-8 floating">🌍</div>
+            
+            <div class="px-5 py-8 rounded-3xl mb-10" style="background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+              
+              <h1 class="mb-4" style="font-size: ${fontSize * 3.5}px; font-weight: 900; color: #FFFFFF; line-height: 1.2; text-shadow: 3px 3px 6px rgba(0,0,0,1), 0 0 20px rgba(0,0,0,0.8);">
+                ${gameTitle}
+              </h1>
+              
+              <h2 class="mb-6" style="font-size: ${fontSize * 1.75}px; font-weight: 700; color: #00FFFF; text-shadow: 2px 2px 5px rgba(0,0,0,1), 0 0 15px rgba(0,0,0,0.9);">
+                ${gameSubtitle}
+              </h2>
+              
+              <p class="max-w-2xl mx-auto" style="font-size: ${fontSize * 1.125}px; color: #FFFFFF; line-height: 1.8; text-shadow: 1px 1px 3px rgba(0,0,0,1);">
+                ${gameDesc}
+              </p>
+            </div>
+            
+            <div class="space-y-5 flex flex-col items-center">
+              <button onclick="navigateTo('login')" class="btn-primary text-white font-bold px-16 py-5 w-full max-w-md transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.25}px; box-shadow: 0 10px 20px rgba(0,0,0,0.5);">
+                ${startText}
+              </button>
+              
+              <button onclick="navigateTo('guide')" class="btn-secondary text-white font-semibold px-12 py-4 w-full max-w-md" style="border-radius: 28px; font-size: ${fontSize * 1.125}px; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);">
+                📖 Panduan Gim
+              </button>
+              
+              <button onclick="navigateTo('leaderboard')" class="btn-secondary text-white font-semibold px-12 py-4 w-full max-w-md" style="border-radius: 28px; font-size: ${fontSize * 1.125}px; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);">
+                🏆 Leaderboard
+              </button>
+            </div>
+            
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGuide() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      return `
+        <div class="w-full h-full overflow-auto futuristic-bg" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="min-h-full py-8 px-6">
+            <button onclick="navigateTo('home')" class="mb-6 btn-secondary text-white font-semibold px-6 py-3 hover:scale-105 transition-transform" style="border-radius: 24px; font-size: ${fontSize * 0.875}px;">
+              ← Kembali
+            </button>
+            
+            <div class="max-w-5xl mx-auto glass-panel p-10" style="border-radius: 40px;">
+              <h2 class="text-center mb-10 title-glow" style="font-size: ${fontSize * 2.5}px; font-weight: 900; color: ${textColor};">
+                📖 Panduan Gim Circle Guardians
+              </h2>
+              
+              <div class="space-y-8">
+                <div class="glass-panel p-6" style="border-radius: 24px; background: rgba(22, 151, 234, 0.15);">
+                  <h3 style="font-size: ${fontSize * 1.5}px; color: #2ECC71; font-weight: 800; margin-bottom: 12px;">🎮 Cara Bermain</h3>
+                  <ol style="font-size: ${fontSize}px; color: ${textColor}; line-height: 2; padding-left: 20px;">
+                    <li>Pilih mode Singleplayer (vs CPU) atau Multiplayer (2 pemain)</li>
+                    <li>Pilih avatar pahlawan Indonesia favorit Anda</li>
+                    <li>Isi data tim (nama, sekolah, kelas, provinsi)</li>
+                    <li>Baca komik pembuka tentang Kota Circle</li>
+                    <li>Selesaikan 4 arena secara berurutan</li>
+                    <li>Raih diamond dan skor tertinggi!</li>
+                  </ol>
+                </div>
+                
+                <div class="glass-panel p-6" style="border-radius: 24px; background: rgba(46, 204, 113, 0.15);">
+                  <h3 style="font-size: ${fontSize * 1.5}px; color: #FFD700; font-weight: 800; margin-bottom: 12px;">🏆 Sistem Penilaian</h3>
+                  <ul style="font-size: ${fontSize}px; color: ${textColor}; line-height: 2; padding-left: 20px;">
+                    <li><strong>Diamond:</strong> Diberikan kepada pemenang setiap arena</li>
+                    <li><strong>Skor:</strong> Dihitung berdasarkan persentase keberhasilan di setiap arena</li>
+                    <li><strong>Pemenang:</strong> Pemain dengan diamond terbanyak. Jika seri, dilihat dari total skor</li>
+                  </ul>
+                </div>
+                
+                <div class="glass-panel p-6" style="border-radius: 24px; background: rgba(0, 206, 209, 0.15);">
+                  <h3 style="font-size: ${fontSize * 1.5}px; color: #00CED1; font-weight: 800; margin-bottom: 12px;">🎯 Arena-Arena</h3>
+                  <div class="space-y-4" style="font-size: ${fontSize}px; color: ${textColor}; line-height: 1.8;">
+                    <p><strong>Arena 1: Matching Game</strong> - Cocokkan istilah unsur lingkaran dengan definisinya</p>
+                    <p><strong>Arena 2: Memory Game</strong> - Hafal angka di pulau Indonesia, lalu jawab soal keliling/luas lingkaran</p>
+                    <p><strong>Arena 3: Crossword Island</strong> - Isi TTS tentang busur, juring, dan tembereng lingkaran</p>
+                    <p><strong>Arena 4: Be A Billionaire</strong> - Bermain ular tangga dengan soal pengayaan konsep lingkaran</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLogin() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      return `
+        <div class="w-full h-full overflow-auto futuristic-bg" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="absolute top-6 right-6 z-20">
+            <button onclick="toggleMusic()" class="music-btn glass-panel neon-border ${gameState.musicOn ? 'active' : ''}">
+              ${gameState.musicOn ? '🔊' : '🔇'}
+            </button>
+          </div>
+          
+          <div class="min-h-full py-8 px-6">
+            <button onclick="navigateTo('home')" class="mb-6 btn-secondary text-white font-semibold px-6 py-3 hover:scale-105 transition-transform" style="border-radius: 24px; font-size: ${fontSize * 0.875}px;">
+              ← Kembali
+            </button>
+            
+            <div class="max-w-5xl mx-auto glass-panel p-10" style="border-radius: 40px;">
+              <h2 class="text-center mb-10 title-glow" style="font-size: ${fontSize * 2.5}px; font-weight: 900; color: ${textColor};">
+                🎮 Login ke Kota Circle
+              </h2>
+              
+              <div class="mb-10">
+                <p class="text-center mb-6" style="font-size: ${fontSize * 1.25}px; color: ${textColor}; font-weight: 600;">Pilih Mode Permainan:</p>
+                <div class="flex gap-6 justify-center">
+                  <button onclick="selectMode('single')" class="${gameState.mode === 'single' ? 'neon-border' : 'btn-secondary'} text-white font-bold px-10 py-6 flex-1 max-w-xs hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.125}px;">
+                    🎮 Singleplayer<br><span style="font-size: ${fontSize * 0.875}px; font-weight: normal; opacity: 0.8;">Melawan CPU</span>
+                  </button>
+                  <button onclick="selectMode('multi')" class="${gameState.mode === 'multi' ? 'neon-border' : 'btn-secondary'} text-white font-bold px-10 py-6 flex-1 max-w-xs hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.125}px;">
+                    👥 Multiplayer<br><span style="font-size: ${fontSize * 0.875}px; font-weight: normal; opacity: 0.8;">2 Pemain</span>
+                  </button>
+                </div>
+              </div>
+              
+              ${gameState.mode ? `
+                <form id="loginForm" class="space-y-8">
+                  <div class="glass-panel p-8" style="border-radius: 32px;">
+                    <p class="text-center mb-6" style="font-size: ${fontSize * 1.25}px; color: ${textColor}; font-weight: 600;">🦸 Pilih Avatar Anggota Tim 1:</p>
+                    <div class="grid grid-cols-5 gap-6">
+                      ${avatars.map(avatar => {
+                        const isPlayer1 = gameState.player1.avatar === avatar.id;
+                        const isPlayer2 = gameState.player2.avatar === avatar.id;
+                        const isDisabled = isPlayer2;
+                        return `
+                          <div onclick="${!isDisabled ? `selectAvatar('player1', '${avatar.id}')` : ''}" 
+                               class="avatar-card glass-panel p-6 text-center ${isPlayer1 ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}" 
+                               style="border-radius: 28px;">
+                            <div style="font-size: ${fontSize * 3.5}px;" class="mb-3">${avatar.emoji}</div>
+                            <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 600;">${avatar.name}</p>
+                            ${isPlayer1 ? `<p style="font-size: ${fontSize * 0.875}px; color: #2ECC71; font-weight: 700;">✓</p>` : ''}
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                  
+                  ${gameState.mode === 'multi' ? `
+                    <div class="glass-panel p-8" style="border-radius: 32px;">
+                      <p class="text-center mb-6" style="font-size: ${fontSize * 1.25}px; color: ${textColor}; font-weight: 600;">🦸 Pilih Avatar Anggota Tim 2:</p>
+                      <div class="grid grid-cols-5 gap-6">
+                        ${avatars.map(avatar => {
+                          const isPlayer1 = gameState.player1.avatar === avatar.id;
+                          const isPlayer2 = gameState.player2.avatar === avatar.id;
+                          const isDisabled = isPlayer1;
+                          return `
+                            <div onclick="${!isDisabled ? `selectAvatar('player2', '${avatar.id}')` : ''}" 
+                                 class="avatar-card glass-panel p-6 text-center ${isPlayer2 ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}" 
+                                 style="border-radius: 28px;">
+                              <div style="font-size: ${fontSize * 3.5}px;" class="mb-3">${avatar.emoji}</div>
+                              <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 600;">${avatar.name}</p>
+                              ${isPlayer2 ? `<p style="font-size: ${fontSize * 0.875}px; color: #2ECC71; font-weight: 700;">✓</p>` : ''}
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                  
+                  ${gameState.mode === 'single' ? `
+                    <div class="grid grid-cols-2 gap-6">
+                      <div>
+                        <label style="font-size: ${fontSize}px; color: ${textColor}; display: block; margin-bottom: 10px; font-weight: 600;" for="team_name1">📛 Nama Tim 1:</label>
+                        <input type="text" id="team_name1" name="team_name1" required class="w-full px-5 py-4 input-field" style="border-radius: 20px; font-size: ${fontSize}px; text-transform: uppercase;" placeholder="TIM HEBAT">
+                      </div>
+                      <div>
+                        <label style="font-size: ${fontSize}px; color: ${textColor}; display: block; margin-bottom: 10px; font-weight: 600;" for="player1_name">👤 Nama Anggota Tim 1:</label>
+                        <input type="text" id="player1_name" name="player1_name" required class="w-full px-5 py-4 input-field" style="border-radius: 20px; font-size: ${fontSize}px; text-transform: uppercase;" placeholder="NAMA LENGKAP">
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="grid grid-cols-2 gap-6">
+                      <div>
+                        <label style="font-size: ${fontSize}px; color: ${textColor}; display: block; margin-bottom: 10px; font-weight: 600;" for="team_name1">📛 Nama Tim 1:</label>
+                        <input type="text" id="team_name1" name="team_name1" required class="w-full px-5 py-4 input-field" style="border-radius: 20px; font-size: ${fontSize}px; text-transform: uppercase;" placeholder="TIM HEBAT 1">
+                      </div>
+                      <div>
+                        <label style="font-size: ${fontSize}px; color: ${textColor}; display: block; margin-bottom: 10px; font-weight: 600;" for="team_name2">📛 Nama Tim 2:</label>
+                        <input type="text" id="team_name2" name="team_name2" required class="w-full px-5 py-4 input-field" style="border-radius: 20px; font-size: ${fontSize}px; text-transform: uppercase;" placeholder="TIM HEBAT 2">
+                      </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-6">
+                      <div>
+                        <label style="font-size: ${fontSize}px; color: ${textColor}; display: block; margin-bottom: 10px; font-weight: 600;" for="player1_name">👤 Nama Anggota Tim 1:</label>
+                        <input type="text" id="player1_name" name="player1_name" required class="w-full px-5 py-4 input-field" style="border-radius: 20px; font-size: ${fontSize}px; text-transform: uppercase;" placeholder="NAMA LENGKAP">
+                      </div>
+                      <div>
+                        <label style="font-size: ${fontSize}px; color: ${textColor}; display: block; margin-bottom: 10px; font-weight: 600;" for="player2_name">👤 Nama Anggota Tim 2:</label>
+                        <input type="text" id="player2_name" name="player2_name" required class="w-full px-5 py-4 input-field" style="border-radius: 20px; font-size: ${fontSize}px; text-transform: uppercase;" placeholder="NAMA LENGKAP">
+                      </div>
+                    </div>
+                  `}
+                  
+                  <div class="grid grid-cols-2 gap-6">
+                    <div>
+                      <label style="font-size: ${fontSize}px; color: ${textColor}; display: block; margin-bottom: 10px; font-weight: 600;" for="class">🎓 Kelas:</label>
+                      <input type="text" id="class" name="class" required class="w-full px-5 py-4 input-field" style="border-radius: 20px; font-size: ${fontSize}px; text-transform: uppercase;" placeholder="6A">
+                    </div>
+                    <div>
+                      <label style="font-size: ${fontSize}px; color: ${textColor}; display: block; margin-bottom: 10px; font-weight: 600;" for="school">🏫 Sekolah:</label>
+                      <input type="text" id="school" name="school" required class="w-full px-5 py-4 input-field" style="border-radius: 20px; font-size: ${fontSize}px; text-transform: uppercase;" placeholder="NAMA SEKOLAH">
+                    </div>
+                  </div>
+                  
+                  <div class="grid grid-cols-2 gap-6">
+                    <div>
+                      <label style="font-size: ${fontSize}px; color: ${textColor}; display: block; margin-bottom: 10px; font-weight: 600;" for="district">🏛️ Kabupaten:</label>
+                      <input type="text" id="district" name="district" required class="w-full px-5 py-4 input-field" style="border-radius: 20px; font-size: ${fontSize}px; text-transform: uppercase;" placeholder="NAMA KABUPATEN">
+                    </div>
+                    <div>
+                      <label style="font-size: ${fontSize}px; color: ${textColor}; display: block; margin-bottom: 10px; font-weight: 600;" for="province">🗺️ Provinsi:</label>
+                      <input type="text" id="province" name="province" required class="w-full px-5 py-4 input-field" style="border-radius: 20px; font-size: ${fontSize}px; text-transform: uppercase;" placeholder="NAMA PROVINSI">
+                    </div>
+                  </div>
+                  
+                  <div class="flex gap-6 justify-center pt-6">
+                    <button type="button" onclick="resetGame()" class="btn-secondary text-white font-semibold px-12 py-4" style="border-radius: 28px; font-size: ${fontSize * 1.125}px;">
+                      🔄 Reset Permainan
+                    </button>
+                    <button type="submit" class="btn-primary text-white font-bold px-16 py-5 hover:scale-105 transition-transform" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                      🚀 Masuk ke Kota Circle
+                    </button>
+                  </div>
+                </form>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderComic() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const allChecked = gameState.comicChecks.every(c => c);
+      
+      return `
+        <div class="w-full h-full overflow-auto futuristic-bg" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="absolute top-6 right-6 z-20">
+            <button onclick="toggleMusic()" class="music-btn glass-panel neon-border ${gameState.musicOn ? 'active' : ''}">
+              ${gameState.musicOn ? '🔊' : '🔇'}
+            </button>
+          </div>
+          
+          <div class="min-h-full py-8 px-6">
+            <div class="max-w-7xl mx-auto">
+              <h2 class="text-center mb-10 title-glow" style="font-size: ${fontSize * 2.5}px; font-weight: 900; color: ${textColor};">
+                📖 Cerita Kota Circle
+              </h2>
+              
+              <div class="grid grid-cols-2 gap-8 mb-10">
+                <div class="comic-panel fade-in">
+                  <div style="font-size: ${fontSize * 4}px; text-align: center; margin-bottom: 16px;">                     
+                     <div style="display: flex; justify-content: center; align-items: center; width: 100%;"><img src="K1.png" style="width: auto; height: auto; object-fit: contain;"></div>
+                  </div>
+                  <h3 style="font-size: ${fontSize * 1.5}px; color: #2ECC71; font-weight: 800; margin-bottom: 12px; text-align: center;">Kota Circle yang Damai</h3>
+                  <p style="font-size: ${fontSize}px; color: #333; line-height: 1.8;">
+                    Dahulu kala, Kota Circle adalah kota yang indah dan damai. Penuh dengan pohon-pohon hijau dan teknologi ramah lingkungan. 
+                    Lingkaran energi yang mengelilingi kota memberikan kehidupan bagi seluruh warganya.
+                  </p>
+                </div>
+                
+                <div class="comic-panel fade-in" style="animation-delay: 0.2s;">
+                  <div style="font-size: ${fontSize * 4}px; text-align: center; margin-bottom: 16px;">                                    
+                    <div style="display: flex; justify-content: center; align-items: center; width: 100%;"><img src="K2.png" style="width: auto; height: auto; object-fit: contain;"></div>
+                  </div>
+                  <h3 style="font-size: ${fontSize * 1.5}px; color: #E74C3C; font-weight: 800; margin-bottom: 12px; text-align: center;">The Greeders Datang!</h3>
+                  <p style="font-size: ${fontSize}px; color: #333; line-height: 1.8;">
+                    Namun, muncul kelompok serakah bernama "The Greeders". Mereka menghancurkan ekosistem lingkaran energi demi keuntungan pribadi.
+                    Pohon-pohon roboh, pulau-pulau hancur, dan Kota Circle terancam kehancuran!
+                  </p>
+                </div>
+                
+                <div class="comic-panel fade-in" style="animation-delay: 0.4s;">
+                  <div style="font-size: ${fontSize * 4}px; text-align: center; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: center; align-items: center; width: 100%;"><img src="K3.png" style="width: auto; height: auto; object-fit: contain;"></div>
+                  </div>
+                  <h3 style="font-size: ${fontSize * 1.5}px; color: #3498DB; font-weight: 800; margin-bottom: 12px; text-align: center;">Pencarian Pahlawan Baru</h3>
+                  <p style="font-size: ${fontSize}px; color: #333; line-height: 1.8;">
+                    Dewan Lingkaran mencari "Pahlawan Baru" dari sekolah-sekolah Indonesia. Mereka membutuhkan siswa yang tidak hanya pintar matematika,
+                    tetapi juga memiliki karakter kuat dan tekad untuk menyelamatkan Kota Circle!
+                  </p>
+                </div>
+                
+                <div class="comic-panel fade-in" style="animation-delay: 0.6s;">
+                  <div style="font-size: ${fontSize * 4}px; text-align: center; margin-bottom: 16px;">
+                    <div style="display: flex; justify-content: center; align-items: center; width: 100%;"><img src="K4.png" style="width: auto; height: auto; object-fit: contain;"></div>
+                  </div>
+                  <h3 style="font-size: ${fontSize * 1.5}px; color: #FFD700; font-weight: 800; margin-bottom: 12px; text-align: center;">Tekad Pahlawan Berkarakter</h3>
+                  <div style="font-size: ${fontSize * 0.875}px; color: #333; line-height: 1.8;">
+                    <p style="margin-bottom: 16px; font-weight: 700;">Untuk menjadi Pahlawan Berkarakter, kamu harus bertekad menjalani:</p>
+                    
+                    <div style="margin-bottom: 16px; display: flex; align-items: start; gap: 12px;">
+                      <input type="checkbox" ${gameState.comicChecks[0] ? 'checked' : ''} onclick="toggleComicCheck(0)" class="checkbox-custom" style="margin-top: 4px; flex-shrink: 0;">
+                      <label style="cursor: pointer;" onclick="toggleComicCheck(0)">
+                        <strong>1. Mengimplementasikan 7 Kebiasaan Anak Indonesia Hebat:</strong>
+                        Selalu bangun pagi, rajin beribadah, rajin berolahraga, selalu makan sehat bergizi, gemar belajar, suka bermasyarakat, selalu tidur cukup.
+                      </label>
+                    </div>
+                    
+                    <div style="margin-bottom: 16px; display: flex; align-items: start; gap: 12px;">
+                      <input type="checkbox" ${gameState.comicChecks[1] ? 'checked' : ''} onclick="toggleComicCheck(1)" class="checkbox-custom" style="margin-top: 4px; flex-shrink: 0;">
+                      <label style="cursor: pointer;" onclick="toggleComicCheck(1)">
+                        <strong>2. Berusaha Memenuhi Dimensi Profil Lulusan:</strong>
+                        Berimanan dan Bertakwa, Berkewargaan, Bernalar Kritis, Kreatif, Kolaboratif, Mandiri, Menjaga kesehatan, dan Komunikatif.
+                      </label>
+                    </div>
+                    
+                    <div style="display: flex; align-items: start; gap: 12px;">
+                      <input type="checkbox" ${gameState.comicChecks[2] ? 'checked' : ''} onclick="toggleComicCheck(2)" class="checkbox-custom" style="margin-top: 4px; flex-shrink: 0;">
+                      <label style="cursor: pointer;" onclick="toggleComicCheck(2)">
+                        <strong>3. Memiliki Karakter Pancawaluya:</strong>
+                        Cageur (sehat), Bageur (baik hati), Bener (jujur), Pinter (cerdas), Singer (terampil).
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="text-center">
+                <button onclick="${allChecked ? 'navigateTo(\'map\')' : 'showNotification(\'⚠️ Centang semua tekad terlebih dahulu!\', \'error\')'}" 
+                        class="${allChecked ? 'btn-primary' : 'btn-secondary'} text-white font-bold px-16 py-6 hover:scale-105 transition-all" 
+                        style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                  ${allChecked ? '✅ Saya Siap Menjadi Pahlawan Berkarakter!' : '⚠️ Centang Semua Tekad Terlebih Dahulu'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMap() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const allArenasDone = gameState.arenaProgress.every(done => done);
+      const bgStyle = allArenasDone ? 'background: linear-gradient(135deg, #27AE60 0%, #2ECC71 50%, #3498DB 100%);' : 'background: linear-gradient(135deg, #0A1929 0%, #1A365D 50%, #0A1929 100%);';
+      
+      const arenas = [
+        { name: 'Arena 1', subtitle: 'Matching Game', desc: 'Get the Trees', icon: '<img src="P2.png" style="width: auto; height: auto; margin: 0 auto; object-fit: contain;">', color: '#2ECC71' },
+        { name: 'Arena 2', subtitle: 'Memory Game', desc: 'Take Over Islands', icon: '<img src="P4.png" style="width: auto; height: auto; margin: 0 auto; object-fit: contain;">', color: '#3498DB' },
+        { name: 'Arena 3', subtitle: 'Crossword Island', desc: 'Plant the Trees', icon: '<img src="P1.png" style="width: auto; height: auto; margin: 0 auto; object-fit: contain;">', color: '#27AE60' },
+        { name: 'Arena 4', subtitle: 'Final Game', desc: 'Be A Billionaire', icon: '<img src="P3.png" style="width: auto; height: auto; margin: 0 auto; object-fit: contain;">', color: '#F39C12' }
+      ];
+      
+      return `
+        <div class="w-full h-full overflow-auto grid-pattern" style="font-family: '${fontFamily}', sans-serif; ${bgStyle}">
+          <div class="min-h-full py-8 px-8">
+            <div class="flex justify-between items-start mb-8">
+              <div class="flex gap-5">
+                <div class="glass-panel p-5 flex items-center gap-4 neon-border" style="border-radius: 28px;">
+                  <div style="font-size: ${fontSize * 3}px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+                  <div>
+                    <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700;">${gameState.player1.name}</p>
+                    <p style="font-size: ${fontSize * 0.875}px; color: #FFFFFF; font-weight: 600;">💎 ${gameState.diamonds.player1} | 🏆 ${gameState.scores.player1}</p>
+                  </div>
+                </div>
+                
+                ${!gameState.isCPU ? `
+                  <div class="glass-panel p-5 flex items-center gap-4 neon-border" style="border-radius: 28px;">
+                    <div style="font-size: ${fontSize * 3}px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+                    <div>
+                      <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700;">${gameState.player2.name}</p>
+                      <p style="font-size: ${fontSize * 0.875}px; color: #FF6B6B; font-weight: 600;">💎 ${gameState.diamonds.player2} | 🏆 ${gameState.scores.player2}</p>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+              
+              <div class="flex gap-4">
+                <button onclick="toggleMusic()" class="music-btn glass-panel neon-border ${gameState.musicOn ? 'active' : ''}">
+                  ${gameState.musicOn ? '🔊' : '🔇'}
+                </button>
+                <button onclick="navigateTo('home')" class="glass-panel p-4 hover:scale-110 transition-all neon-border" style="border-radius: 20px; color: ${textColor}; font-size: ${fontSize * 1.5}px; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                  🏠
+                </button>
+              </div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto">
+              <h2 class="text-center mb-16 title-glow" style="font-size: ${fontSize * 3}px; font-weight: 900; color: ${textColor};">
+                🗺️ Peta Kota Circle
+              </h2>
+              
+              <div class="grid grid-cols-2 gap-10">
+                ${arenas.map((arena, index) => {
+                  const isLocked = index > 0 && !gameState.arenaProgress[index - 1];
+                  const isCompleted = gameState.arenaProgress[index];
+                  return `
+                    <div onclick="openArena(${index})" 
+                         class="arena-card glass-panel p-10 text-center ${isLocked ? 'locked' : ''} ${isCompleted ? 'completed' : ''}" 
+                         style="border-radius: 40px; border: 3px solid ${arena.color}; box-shadow: 0 0 40px ${arena.color}40;">
+                      ${isLocked ? `<div style="position: absolute; top: 20px; right: 20px; font-size: ${fontSize * 2.5}px;">🔒</div>` : ''}
+                      
+                      <div style="font-size: ${fontSize * 6}px; margin-bottom: 20px;" class="${!isLocked ? 'floating' : ''}">${arena.icon}</div>
+                      
+                      <h3 style="font-size: ${fontSize * 1.75}px; font-weight: 800; color: ${arena.color}; margin-bottom: 12px;">
+                        ${arena.name}
+                      </h3>
+                      
+                      <p style="font-size: ${fontSize * 1.25}px; color: ${textColor}; font-weight: 700; margin-bottom: 8px;">
+                        ${arena.subtitle}
+                      </p>
+                      
+                      <p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.8;">
+                        ${arena.desc}
+                      </p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              
+              ${allArenasDone ? `
+                <div class="text-center mt-16">
+                  <div class="glass-panel p-8 neon-border inline-block scale-in" style="border-radius: 32px;">
+                    <p style="font-size: ${fontSize * 1.75}px; color: #996515; font-weight: 800; margin-bottom: 16px;">
+                      🎉 Kota Circle Berhasil Diselamatkan! 🎉
+                    </p>
+                    <button onclick="navigateTo('podium')" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                      🏆 Akhiri Misi Kota Circle
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArena1() {
+      if (gameState.arena1.showIntro) {
+        return renderArena1Intro();
+      }
+      
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const isMultiplayer = gameState.mode === 'multi';
+      const p1AllMatched = Object.keys(gameState.arena1.player1.matches).length === 10;
+      const p2AllMatched = Object.keys(gameState.arena1.player2.matches).length === 10;
+      const allComplete = p1AllMatched && p2AllMatched;
+      
+      if (!isMultiplayer) {
+        return renderArena1SinglePlayer();
+      }
+      
+      return `
+        <div class="w-full h-full overflow-hidden shop-bg" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="h-full flex flex-col">
+            <div class="flex justify-between items-center p-4">
+              <div class="glass-panel px-4 py-2 neon-border" style="border-radius: 16px;">
+                <h3 style="font-size: ${fontSize * 1}px; color: #FFFFFF; font-weight: 800;">🚛 Arena 1: Matching Game</h3>
+              </div>
+              
+              <div class="glass-panel px-4 py-2 neon-border" style="border-radius: 16px;">
+                <p style="font-size: ${fontSize * 1.25}px; color: #FFD700; font-weight: 800;">⏱️ <span id="arena1-timer">00:00</span></p>
+              </div>
+            </div>
+            
+            <div class="flex-1 grid grid-cols-2 gap-1 overflow-hidden">
+              ${renderPlayerArena1Board('player1', fontSize, textColor)}
+              ${renderPlayerArena1Board('player2', fontSize, textColor)}
+            </div>
+            
+            ${allComplete ? `
+              <div class="p-4 text-center">
+                <button onclick="completeArena1Mission()" class="btn-primary text-white font-bold px-12 py-4 hover:scale-105 transition-all" style="border-radius: 24px; font-size: ${fontSize * 1.125}px;">
+                  ✅ Selesaikan Misi Arena 1
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+    
+function renderPlayerArena1Board(player, fontSize, textColor) {
+  const playerNum = player === 'player1' ? 1 : 2;
+  const bgColor = player === 'player1' ? 'rgba(52, 152, 219, 0.1)' : 'rgba(231, 76, 60, 0.1)';
+  const borderColor = player === 'player1' ? '#3498DB' : '#E74C3C';
+  
+  return `
+    <div id="scroll-${player}" class="h-full flex flex-col overflow-auto" style="background: ${bgColor}; border-left: 4px solid ${borderColor};">
+      <div class="glass-panel p-3 m-2 flex items-center gap-2" style="border-radius: 12px;">
+        <div style="font-size: ${fontSize * 1.5}px;">${avatars.find(a => a.id === gameState[player].avatar)?.emoji}</div>
+        <div class="flex-1">
+          <p style="font-size: ${fontSize * 0.875}px; color: ${textColor}; font-weight: 700;">${gameState[player].teamName}</p>
+          <p style="font-size: ${fontSize * 0.75}px; color: #2ECC71;">🌳 ${gameState.arena1[player].correctMatches}/10</p>
+        </div>
+      </div>
+      
+      <div class="flex-1 overflow-auto px-2 pb-2">
+        <div class="mb-3">
+          <h4 style="font-size: ${fontSize * 0.875}px; color: ${textColor}; font-weight: 800; margin-bottom: 8px; text-align: center;">🚛 ISTILAH</h4>
+          <div class="space-y-2">
+            ${gameState.arena1.shuffledTerms.map(term => {
+              const matchedDefId = gameState.arena1[player].matches[term.id];
+              const isSelected = gameState.arena1[player].selectedTerm === term.id;
+              
+              // Logika Warna: Biru jika ID sama (Benar), Merah jika beda (Salah)
+              let borderCol = '#2ECC71'; // Default Hijau
+              if (matchedDefId) {
+                borderCol = (term.id === matchedDefId) ? '#2563eb' : '#dc2626';
+              }
+
+              return `
+                <div onclick="selectTerm(${term.id}, '${player}')" 
+                     class="matching-card ${isSelected ? 'selected' : ''} ${matchedDefId ? 'matched' : ''}" 
+                     style="border-color: ${borderCol}; cursor: ${matchedDefId ? 'default' : 'pointer'}; min-height: 60px; padding: 12px;">
+                  <div style="font-size: ${fontSize * 2}px; margin-bottom: 4px;">${term.icon}</div>
+                  <p style="font-size: ${fontSize * 0.75}px; color: #333; font-weight: 700;">${term.text}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        
+        <div>
+          <h4 style="font-size: ${fontSize * 0.875}px; color: ${textColor}; font-weight: 800; margin-bottom: 8px; text-align: center;">🌳 DEFINISI</h4>
+          <div class="space-y-2">
+            ${gameState.arena1.shuffledDefinitions.map(def => {
+              const matchEntry = Object.entries(gameState.arena1[player].matches).find(([tId, dId]) => dId === def.id);
+              const isSelected = gameState.arena1[player].selectedDefinition === def.id;
+              
+              let borderCol = '#2ECC71';
+              if (matchEntry) {
+                borderCol = (parseInt(matchEntry[0]) === def.id) ? '#2563eb' : '#dc2626';
+              }
+
+              return `
+                <div onclick="selectDefinition(${def.id}, '${player}')" 
+                     class="matching-card ${isSelected ? 'selected' : ''} ${matchEntry ? 'matched' : ''}" 
+                     style="border-color: ${borderCol}; cursor: ${matchEntry ? 'default' : 'pointer'}; min-height: 60px; padding: 12px;">
+                  <div style="font-size: ${fontSize * 2}px; margin-bottom: 4px;">${def.icon}</div>
+                  <p style="font-size: ${fontSize * 0.625}px; color: #333; line-height: 1.3;">${def.text}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}  
+function renderArena1SinglePlayer() {
+  const fontSize = config.font_size || defaultConfig.font_size;
+  const fontFamily = config.font_family || defaultConfig.font_family;
+  const textColor = config.text_color || defaultConfig.text_color;
+  const allMatched = Object.keys(gameState.arena1.player1.matches).length === 10;
+
+return `
+  <div id="arena1-scroll-wrapper" class="w-full h-full overflow-auto shop-bg" style="font-family: '${fontFamily}', sans-serif;">
+      <div class="min-h-full py-6 px-6">
+        <div class="flex justify-between items-center mb-6">
+          <div class="glass-panel px-6 py-3 neon-border" style="border-radius: 20px;">
+            <h3 style="font-size: ${fontSize * 1.25}px; color: #FFFFFF; font-weight: 800;">🚛 Arena 1: Matching Game</h3>
+          </div>
+          <div class="glass-panel px-6 py-3 neon-border" style="border-radius: 20px;">
+            <p style="font-size: ${fontSize * 1.5}px; color: #FFD700; font-weight: 800;">⏱️ <span id="arena1-timer">00:00</span></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 max-w-6xl mx-auto">
+          <div class="space-y-4">
+            <h4 class="text-center mb-4" style="font-size: ${fontSize * 1.25}px; color: white; font-weight: 800;">🚛 ISTILAH</h4>
+            ${gameState.arena1.shuffledTerms.map(term => {
+              const matchedDefId = gameState.arena1.player1.matches[term.id];
+              const isSelected = gameState.arena1.player1.selectedTerm === term.id;
+              const borderColorCard = matchedDefId ? (term.id === matchedDefId ? '#2563eb' : '#dc2626') : '#2ECC71';
+              
+              return `
+                <div onclick="selectTerm(${term.id}, 'player1')" class="matching-card ${isSelected ? 'selected' : ''} ${matchedDefId ? 'matched' : ''}" 
+                     style="border-color: ${borderColorCard};">
+                  <div style="font-size: ${fontSize * 2.5}px; margin-bottom: 8px;">${term.icon}</div>
+                  <p style="font-size: ${fontSize}px; color: #333; font-weight: 700;">${term.text}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="space-y-4">
+            <h4 class="text-center mb-4" style="font-size: ${fontSize * 1.25}px; color: white; font-weight: 800;">🌳 DEFINISI</h4>
+            ${gameState.arena1.shuffledDefinitions.map(def => {
+              const matchedEntry = Object.entries(gameState.arena1.player1.matches).find(([tId, dId]) => dId === def.id);
+              const isSelected = gameState.arena1.player1.selectedDefinition === def.id;
+              const borderColorCard = matchedEntry ? (parseInt(matchedEntry[0]) === matchedEntry[1] ? '#2563eb' : '#dc2626') : '#2ECC71';
+              
+              return `
+                <div onclick="selectDefinition(${def.id}, 'player1')" class="matching-card ${isSelected ? 'selected' : ''} ${matchedEntry ? 'matched' : ''}" 
+                     style="border-color: ${borderColorCard};">
+                  <div style="font-size: ${fontSize * 2.5}px; margin-bottom: 8px;">${def.icon}</div>
+                  <p style="font-size: ${fontSize * 0.875}px; color: #333; line-height: 1.4;">${def.text}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${allMatched ? `
+          <div class="text-center mt-12">
+            <button onclick="completeArena1Mission()" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.5}px;">
+              ✅ Selesaikan Misi Arena 1
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+    function renderArena1Intro() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      return `
+        <div class="modal-overlay">
+          <div class="modal-content glass-panel p-10 neon-border scale-in" style="border-radius: 40px; max-width: 1000px;">
+            <div class="text-center mb-8">
+              <div style="font-size: 120px; margin-bottom: 20px;" class="floating">
+                                          <div style="display: flex; justify-content: center; align-items: center; width: 100%;"><img src="P2.png" style="width: auto; height: auto; object-fit: contain;"></div>
+              </div>
+              <h2 class="title-glow mb-4" style="font-size: ${fontSize * 2.5}px; color: ${textColor};">
+                Arena 1: Matching Game
+              </h2>
+              <h3 style="font-size: ${fontSize * 1.5}px; color: #2ECC71; font-weight: 700;">
+                Get the Trees - Cocokkan Unsur Lingkaran!
+              </h3>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(22, 151, 234, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #FFD700; font-weight: 800; margin-bottom: 16px;">📋 MISI ARENA 1:</h4>
+              <p style="font-size: ${fontSize}px; color: ${textColor}; line-height: 1.8;">
+                Cocokkan 10 istilah unsur lingkaran dengan definisinya untuk mendapatkan pohon! Setiap pasangan benar = 1 jenis pohon.
+              </p>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(39, 174, 96, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #2ECC71; font-weight: 800; margin-bottom: 16px;">📚 RINGKASAN MATERI UNSUR LINGKARAN:</h4>
+              <div class="grid grid-cols-2 gap-4" style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 1.8;">
+                <div><strong>• Diameter:</strong> Garis lurus melalui pusat</div>
+                <div><strong>• Jari-jari:</strong> Jarak dari pusat ke keliling</div>
+                <div><strong>• Busur:</strong> Garis lengkung pada keliling</div>
+                <div><strong>• Tali Busur:</strong> Garis lurus penghubung 2 titik</div>
+                <div><strong>• Apotema:</strong> Jarak tegak lurus ke tali busur</div>
+                <div><strong>• Sudut Pusat:</strong> Sudut dengan puncak di pusat</div>
+                <div><strong>• Sudut Keliling:</strong> Sudut dengan puncak di keliling</div>
+                <div><strong>• Titik Pusat:</strong> Titik tengah lingkaran</div>
+                <div><strong>• Juring:</strong> Daerah dibatasi 2 jari-jari & busur</div>
+                <div><strong>• Tembereng:</strong> Daerah dibatasi tali busur & busur</div>
+              </div>
+            </div>
+            
+            <div class="glass-panel p-6 mb-8" style="border-radius: 20px; background: rgba(46, 204, 113, 0.1);">
+              <h4 style="font-size: ${fontSize * 1.125}px; color: #2ECC71; font-weight: 800; margin-bottom: 12px;">🎮 CARA BERMAIN:</h4>
+              <ol style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2; padding-left: 20px;">
+                <li>Klik kartu istilah di kolom kiri (dengan icon mobil)</li>
+                <li>Klik kartu definisi di kolom kanan (dengan icon pohon)</li>
+                <li>Kartu akan berubah warna biru jika pasangan sesuai</li>
+                <li>Kartu akan berubah warna merah jika pasangan tidak sesuai</li>
+                <li>Setelah semua dipasangkan, tekan tombol "Selesaikan Misi"</li>
+              </ol>
+            </div>
+            
+            <div class="glass-panel p-6 mb-8" style="border-radius: 20px; background: rgba(255, 215, 0, 0.1);">
+              <h4 style="font-size: ${fontSize * 1.125}px; color: #FFD700; font-weight: 800; margin-bottom: 12px;">🏆 ATURAN MENANG:</h4>
+              <ul style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2; padding-left: 20px;">
+                <li>1 pasangan benar = 1 jenis pohon didapat</li>
+                <li>Pemain dengan pohon terbanyak menang</li>
+                <li>Jika seri, waktu tercepat yang menang</li>
+              </ul>
+            </div>
+            
+            <div class="text-center">
+              <button onclick="startArena1Mission()" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                🚀 Mulai Selesaikan Misi!
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArena1Results() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const p1Trees = gameState.arena1.player1.correctMatches;
+      const p2Trees = gameState.arena1.player2.correctMatches;
+      
+      const winner = p1Trees > p2Trees ? gameState.player1 : 
+                     p2Trees > p1Trees ? gameState.player2 : 
+                     gameState.player1;
+      
+      return `
+        <div class="modal-overlay" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="modal-content glass-panel p-10 neon-border scale-in" style="border-radius: 40px; max-width: 900px;">
+            <div class="text-center mb-8">
+              <div style="font-size: 120px; margin-bottom: 20px;" class="floating">🏆</div>
+              <h2 class="title-glow mb-4" style="font-size: ${fontSize * 2.5}px; color: ${textColor};">
+                Hasil Arena 1: Matching Game
+              </h2>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8 neon-border" style="border-radius: 24px; background: rgba(46, 204, 113, 0.15);">
+              <h3 style="font-size: ${fontSize * 1.75}px; color: #FFD700; font-weight: 800; margin-bottom: 16px; text-align: center;">🎉 PEMENANG ARENA 1</h3>
+              <div class="text-center">
+                <div style="font-size: ${fontSize * 5}px; margin-bottom: 16px;">${avatars.find(a => a.id === winner.avatar)?.emoji}</div>
+                <p style="font-size: ${fontSize * 1.5}px; color: ${textColor}; font-weight: 800; margin-bottom: 8px;">${winner.teamName}</p>
+                <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; margin-bottom: 16px;">${winner.school}</p>
+                <div class="glass-panel p-6 inline-block" style="border-radius: 20px; background: rgba(255, 215, 0, 0.2);">
+                  <p style="font-size: ${fontSize * 2}px; color: #2ECC71; font-weight: 800;">
+                    🌳 ${Math.max(p1Trees, p2Trees)} Jenis Pohon
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(22, 151, 234, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #00CED1; font-weight: 800; margin-bottom: 16px;">📊 Detail Hasil:</h4>
+              <div class="grid grid-cols-2 gap-6">
+                <div class="text-center">
+                  <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+                  <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700; margin-bottom: 8px;">${gameState.player1.teamName}</p>
+                  <p style="font-size: ${fontSize * 1.75}px; color: #2ECC71; font-weight: 800;">🌳 ${p1Trees} Pohon</p>
+                </div>
+                <div class="text-center">
+                  <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+                  <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700; margin-bottom: 8px;">${gameState.player2.teamName}</p>
+                  <p style="font-size: ${fontSize * 1.75}px; color: #FF6B6B; font-weight: 800;">🌳 ${p2Trees} Pohon</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="text-center">
+              <button onclick="navigateTo('map')" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                🗺️ Kembali ke Peta
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArena2() {
+      if (gameState.arena2.showIntro) {
+        return renderArena2Intro();
+      }
+      
+      if (gameState.arena2.phase === 'memorize') {
+        return renderArena2Memorize();
+      }
+      
+      if (gameState.arena2.phase === 'questions') {
+        return renderArena2Questions();
+      }
+      
+      return renderArena2Memorize();
+    }
+
+    function renderArena2Intro() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      return `
+        <div class="modal-overlay" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="modal-content glass-panel p-10 neon-border scale-in" style="border-radius: 40px; max-width: 1000px;">
+            <div class="text-center mb-8">
+              <div style="font-size: 120px; margin-bottom: 20px;" class="floating">
+                  <div style="display: flex; justify-content: center; align-items: center; width: 100%;"><img src="P4.png" style="width: auto; height: auto; object-fit: contain;"></div>
+              </div>
+              <h2 class="title-glow mb-4" style="font-size: ${fontSize * 2.5}px; color: ${textColor};">
+                Arena 2: Memory Game
+              </h2>
+              <h3 style="font-size: ${fontSize * 1.5}px; color: #3498DB; font-weight: 700;">
+                Take Over the Islands - Kuasai Pulau Indonesia!
+              </h3>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(52, 152, 219, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #FFD700; font-weight: 800; margin-bottom: 16px;">📋 MISI ARENA 2:</h4>
+              <p style="font-size: ${fontSize}px; color: ${textColor}; line-height: 1.8;">
+                Hafalkan beberapa bilangan yang tersear di 10 pulau Indonesia selama 1 menit, lalu jawab soal keliling & luas lingkaran untuk menguasai pulau tersebut secara rebutan!
+              </p>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(46, 204, 113, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #2ECC71; font-weight: 800; margin-bottom: 16px;">📚 RINGKASAN MATERI KELILING & LUAS LINGKARAN:</h4>
+              <div style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2;">
+                <p><strong>• Keliling Lingkaran:</strong> K = 2πr atau K = πd (π = 22/7 atau 3,14)</p>
+                <p><strong>• Luas Lingkaran:</strong> L = πr² (r = jari-jari)</p>
+                <p><strong>• Jari-jari dari Keliling:</strong> r = K ÷ (2π)</p>
+                <p><strong>• Diameter dari Luas:</strong> d = 2√(L ÷ π)</p>
+                <p><strong>Contoh:</strong> Jika r = 7 cm (π=22/7), maka K = 2 × 22/7 × 7 = 44 cm dan L = 22/7 × 7² = 154 cm²</p>
+              </div>
+            </div>
+            
+            <div class="glass-panel p-6 mb-8" style="border-radius: 20px; background: rgba(52, 152, 219, 0.1);">
+              <h4 style="font-size: ${fontSize * 1.125}px; color: #3498DB; font-weight: 800; margin-bottom: 12px;">🎮 CARA BERMAIN:</h4>
+              <ol style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2; padding-left: 20px;">
+                <li>Tekan tombol "Mulai Selesaikan Misi"</li>
+                <li>Hafalkan lokasi 10 bilangan yang tersebar di 10 pulau selama 1 menit</li>
+                <li>Setelah bilangan hilang, soal muncul satu per satu</li>
+                <li>Secara rebutan tekan tombol avatar masing-masing untuk jawab soal</li>
+                <li>Pilih pulau lokasi bilangan yang merupakan jawaban dari soal tersebut dalam 10 detik</li>
+                <li>Jika benar → pulau jadi milikmu! Jika salah → pulau bergetar merah</li>
+                <li>Kuasai pulau sebanyak-banyaknya!</li>
+              </ol>
+            </div>
+            
+            <div class="glass-panel p-6 mb-8" style="border-radius: 20px; background: rgba(255, 215, 0, 0.1);">
+              <h4 style="font-size: ${fontSize * 1.125}px; color: #FFD700; font-weight: 800; margin-bottom: 12px;">🏆 ATURAN MENANG:</h4>
+              <ul style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2; padding-left: 20px;">
+                <li>Pemain dengan pulau terbanyak menang</li>
+                <li>Jika seri, dilihat dari: waktu, jawaban benar, tingkat kesulitan soal</li>
+                <li>3 soal awal: <span style="color: #FFD700;">Mudah</span></li>
+                <li>4 soal berikutnya: <span style="color: #3498DB;">Sedang</span></li>
+                <li>3 soal akhir: <span style="color: #E74C3C;">Sulit</span></li>
+              </ul>
+            </div>
+            
+            <div class="text-center">
+              <button onclick="startMemorizePhase()" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                🚀 Mulai Selesaikan Misi!
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArena2Memorize() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const remaining = 60 - gameState.arena2.timeElapsed;
+      const showNumbers = remaining > 0;
+      
+      return `
+        <div class="w-full h-full overflow-hidden map-bg" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="h-full flex flex-col">
+            <div class="flex justify-between items-center p-6">
+              <div class="glass-panel px-6 py-3 neon-border" style="border-radius: 20px;">
+                <h3 style="font-size: ${fontSize * 1.25}px; color: #FFFFFF; font-weight: 800;">🏝️ Arena 2: Memory Game</h3>
+              </div>
+              
+              <div class="glass-panel px-8 py-4 neon-border" style="border-radius: 20px;">
+                <p style="font-size: ${fontSize * 2}px; color: #FFD700; font-weight: 900;">
+                  ${showNumbers ? `⏱️ <span id="arena2-timer">${remaining}s</span>` : '✅ Siap Bertanding!'}
+                </p>
+              </div>
+            </div>
+            
+            <div class="flex gap-4 px-6 mb-4">
+              <div class="glass-panel p-4 flex items-center gap-3 flex-1" style="border-radius: 16px;">
+                <div style="font-size: ${fontSize * 2}px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+                <div>
+                  <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 700;">${gameState.player1.name}</p>
+                  <p style="font-size: ${fontSize * 0.875}px; color: #3498DB;">🏝️ Pulau: ${gameState.arena2.ownedIslands.player1.length}</p>
+                </div>
+              </div>
+              
+              <div class="glass-panel p-4 flex items-center gap-3 flex-1" style="border-radius: 16px;">
+                <div style="font-size: ${fontSize * 2}px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+                <div>
+                  <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 700;">${gameState.player2.name}</p>
+                  <p style="font-size: ${fontSize * 0.875}px; color: #E74C3C;">🏝️ Pulau: ${gameState.arena2.ownedIslands.player2.length}</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex-1 relative px-6 pb-6">
+              <div class="glass-panel h-full p-8 neon-border relative overflow-hidden" style="border-radius: 32px;">
+                <div class="absolute inset-0 flex items-center justify-center" style="background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(41, 128, 185, 0.1));">
+                  ${arena2Islands.map(island => {
+                    const isOwnedP1 = gameState.arena2.ownedIslands.player1.includes(island.id);
+                    const isOwnedP2 = gameState.arena2.ownedIslands.player2.includes(island.id);
+                    const ownerClass = isOwnedP1 ? 'owned-p1' : isOwnedP2 ? 'owned-p2' : '';
+                    const ownerEmoji = isOwnedP1 ? avatars.find(a => a.id === gameState.player1.avatar)?.emoji : 
+                                      isOwnedP2 ? avatars.find(a => a.id === gameState.player2.avatar)?.emoji : '';
+                    
+                    return `
+                      <div class="island ${ownerClass}" 
+                           data-island-id="${island.id}"
+                           style="left: ${island.x}%; top: ${island.y}%;">
+                        ${ownerEmoji ? `<div style="font-size: 32px; margin-bottom: 4px;">${ownerEmoji}</div>` : ''}
+                        ${showNumbers ? 
+                          `<div style="font-size: 28px; font-weight: 900; color: white; text-shadow: 0 2px 8px rgba(0,0,0,0.8);">
+                            ${gameState.arena2.islandAnswers[island.id]}
+                          </div>` : 
+                          `<div style="font-size: 12px; font-weight: 700; color: white; text-align: center;">
+                            ${island.name}
+                          </div>`
+                        }
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+function renderArena2Questions() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const question = gameState.arena2.currentQuestion;
+      
+      return `
+        <div class="w-full h-full overflow-hidden map-bg" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="h-full flex flex-col">
+            
+            <div class="flex justify-between items-center p-6">
+              <div class="glass-panel px-6 py-3 neon-border" style="border-radius: 20px;">
+                <h3 style="font-size: ${fontSize * 1.25}px; color: #FFFFFF; font-weight: 800;">🏝️ Arena 2: Memory Game</h3>
+              </div>
+              
+              <div class="glass-panel px-8 py-4 neon-border" style="border-radius: 20px;">
+                <p style="font-size: ${fontSize * 1.5}px; color: #FFD700; font-weight: 900;">
+                  📝 Soal ${gameState.arena2.questionIndex + 1} / 10
+                </p>
+              </div>
+            </div>
+            
+            <div class="flex gap-4 px-6 mb-4">
+              <div class="glass-panel p-4 flex items-center gap-3 flex-1" style="border-radius: 16px;">
+                <div style="font-size: ${fontSize * 2}px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+                <div>
+                  <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 700;">${gameState.player1.name}</p>
+                  <p style="font-size: ${fontSize * 0.875}px; color: #FFFFFF;">🏝️ ${gameState.arena2.ownedIslands.player1.length} | ✅ ${gameState.arena2.correctAnswers.player1}</p>
+                </div>
+              </div>
+              
+              <div class="glass-panel p-4 flex items-center gap-3 flex-1" style="border-radius: 16px;">
+                <div style="font-size: ${fontSize * 2}px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+                <div>
+                  <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 700;">${gameState.player2.name}</p>
+                  <p style="font-size: ${fontSize * 0.875}px; color: #E74C3C;">🏝️ ${gameState.arena2.ownedIslands.player2.length} | ✅ ${gameState.arena2.correctAnswers.player2}</p>
+                </div>
+              </div>
+            </div>
+            
+            ${!gameState.arena2.answering ? `
+              <div class="px-6 mb-4">
+                <div class="glass-panel p-8 neon-border text-center" style="border-radius: 24px; background: rgba(255, 215, 0, 0.15);">
+                  <div style="font-size: ${fontSize * 1.125}px; color: ${textColor}; margin-bottom: 8px;">
+                    Tingkat Kesulitan: 
+                    <span style="color: ${question.difficulty === 'easy' ? '#FFD700' : question.difficulty === 'medium' ? '#3498DB' : '#E74C3C'}; font-weight: 800;">
+                      ${question.difficulty === 'easy' ? '⭐ MUDAH' : question.difficulty === 'medium' ? '⭐⭐ SEDANG' : '⭐⭐⭐ SULIT'}
+                    </span>
+                  </div>
+                  <p style="font-size: ${fontSize * 1.5}px; color: ${textColor}; font-weight: 800; line-height: 1.6;">
+                    ${question.question}
+                  </p>
+                </div>
+              </div>
+              
+              <div class="px-6 mb-4">
+                <div class="glass-panel p-6 text-center" style="border-radius: 20px;">
+                  <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700; margin-bottom: 16px;">
+                    🏃 Rebutan! Tekan Avatar untuk Jawab:
+                  </p>
+                  <div class="flex gap-6 justify-center">
+                    <button onclick="selectPlayerArena2('player1')" class="btn-primary text-white font-bold px-8 py-5 hover:scale-110 transition-all flex flex-col items-center gap-2" style="border-radius: 24px;">
+                      <div style="font-size: ${fontSize * 3}px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+                      <span style="font-size: ${fontSize}px;">${gameState.player1.name}</span>
+                    </button>
+                    <button onclick="selectPlayerArena2('player2')" class="btn-primary text-white font-bold px-8 py-5 hover:scale-110 transition-all flex flex-col items-center gap-2" style="border-radius: 24px;">
+                      <div style="font-size: ${fontSize * 3}px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+                      <span style="font-size: ${fontSize}px;">${gameState.player2.name}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ` : ''} <div class="flex-1 relative px-6 pb-2"> <div class="glass-panel h-full p-8 neon-border relative overflow-hidden" style="border-radius: 32px;">
+                <div class="absolute inset-0 flex items-center justify-center" style="background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(41, 128, 185, 0.1));">
+                  ${arena2Islands.map(island => {
+                    const isOwnedP1 = gameState.arena2.ownedIslands.player1.includes(island.id);
+                    const isOwnedP2 = gameState.arena2.ownedIslands.player2.includes(island.id);
+                    const ownerClass = isOwnedP1 ? 'owned-p1' : isOwnedP2 ? 'owned-p2' : 'locked';
+                    const ownerEmoji = isOwnedP1 ? avatars.find(a => a.id === gameState.player1.avatar)?.emoji : 
+                                       isOwnedP2 ? avatars.find(a => a.id === gameState.player2.avatar)?.emoji : '';
+                    
+                    return `
+                      <div class="island ${ownerClass}" 
+                           data-island-id="${island.id}"
+                           onclick="${gameState.arena2.answering && !isOwnedP1 && !isOwnedP2 ? `selectIsland('${island.id}')` : ''}"
+                           style="left: ${island.x}%; top: ${island.y}%; ${gameState.arena2.answering && !isOwnedP1 && !isOwnedP2 ? 'cursor: pointer; z-index: 10;' : ''}">
+                        ${ownerEmoji ? `<div style="font-size: 32px; margin-bottom: 4px;">${ownerEmoji}</div>` : ''}
+                        <div style="font-size: 12px; font-weight: 700; color: white; text-align: center;">
+                          ${island.name}
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            ${gameState.arena2.answering ? `
+              <div class="px-6 pb-6">
+                <div class="glass-panel p-4 flex flex-row items-center justify-between neon-border" style="border-radius: 20px; background: rgba(46, 204, 113, 0.15);">
+                  
+                  <div class="flex-1 text-left">
+                    <p style="font-size: ${fontSize * 1.1}px; color: ${textColor};">
+                      Tekan pulau yang terdapat bilangan dari jawaban soal tersebut!
+                    </p>
+                  </div>
+
+                  <div class="flex flex-col items-center flex-1 px-4 border-l border-r border-white/20">
+                     <div style="font-size: ${fontSize * 2}px; line-height: 1;">
+                      ${avatars.find(a => a.id === gameState[gameState.arena2.playerTurn].avatar)?.emoji}
+                     </div>
+                     <p style="font-size: ${fontSize}px; color: ${textColor}; font-weight: 800; margin-top: 4px;">
+                      ${gameState[gameState.arena2.playerTurn].name} menjawab...
+                     </p>
+                  </div>
+
+                  <div class="flex-1 text-right">
+                    <p style="font-size: ${fontSize * 1.75}px; color: #FFD700; font-weight: 900; margin: 0;">
+                      ⏱️ <span id="answer-timer">${gameState.arena2.answerTime}s</span>
+                    </p>
+                  </div>
+
+                </div>
+              </div>
+            ` : ''}
+
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArena2Results() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const p1Islands = gameState.arena2.ownedIslands.player1.length;
+      const p2Islands = gameState.arena2.ownedIslands.player2.length;
+      const p1Correct = gameState.arena2.correctAnswers.player1;
+      const p2Correct = gameState.arena2.correctAnswers.player2;
+      
+      const winner = p1Islands > p2Islands ? gameState.player1 : 
+                     p2Islands > p1Islands ? gameState.player2 : 
+                     p1Correct > p2Correct ? gameState.player1 : gameState.player2;
+      
+      return `
+        <div class="modal-overlay" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="modal-content glass-panel p-10 neon-border scale-in" style="border-radius: 40px; max-width: 900px;">
+            <div class="text-center mb-8">
+              <div style="font-size: 120px; margin-bottom: 20px;" class="floating">🏆</div>
+              <h2 class="title-glow mb-4" style="font-size: ${fontSize * 2.5}px; color: ${textColor};">
+                Hasil Arena 2: Memory Game
+              </h2>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8 neon-border" style="border-radius: 24px; background: rgba(52, 152, 219, 0.15);">
+              <h3 style="font-size: ${fontSize * 1.75}px; color: #FFD700; font-weight: 800; margin-bottom: 16px; text-align: center;">🎉 PEMENANG ARENA 2</h3>
+              <div class="text-center">
+                <div style="font-size: ${fontSize * 5}px; margin-bottom: 16px;">${avatars.find(a => a.id === winner.avatar)?.emoji}</div>
+                <p style="font-size: ${fontSize * 1.5}px; color: ${textColor}; font-weight: 800; margin-bottom: 8px;">${winner.teamName}</p>
+                <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; margin-bottom: 16px;">${winner.school}</p>
+                <div class="glass-panel p-6 inline-block" style="border-radius: 20px; background: rgba(255, 215, 0, 0.2);">
+                  <p style="font-size: ${fontSize * 2}px; color: #3498DB; font-weight: 800;">
+                    🏝️ ${Math.max(p1Islands, p2Islands)} Pulau Dikuasai
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(22, 151, 234, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.25}px; color: #00CED1; font-weight: 800; margin-bottom: 16px;">📊 Detail Hasil:</h4>
+              <div class="grid grid-cols-2 gap-6">
+                <div class="text-center">
+                  <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">${avatars.find(a => a.id === gameState.player1.avatar)?.emoji}</div>
+                  <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700; margin-bottom: 8px;">${gameState.player1.name}</p>
+                  <p style="font-size: ${fontSize * 1.5}px; color: #3498DB; font-weight: 800;">🏝️ ${p1Islands} Pulau</p>
+                  <p style="font-size: ${fontSize}px; color: #2ECC71; font-weight: 700;">✅ ${p1Correct} Benar</p>
+                </div>
+                <div class="text-center">
+                  <div style="font-size: ${fontSize * 3}px; margin-bottom: 12px;">${avatars.find(a => a.id === gameState.player2.avatar)?.emoji}</div>
+                  <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700; margin-bottom: 8px;">${gameState.player2.name}</p>
+                  <p style="font-size: ${fontSize * 1.5}px; color: #E74C3C; font-weight: 800;">🏝️ ${p2Islands} Pulau</p>
+                  <p style="font-size: ${fontSize}px; color: #2ECC71; font-weight: 700;">✅ ${p2Correct} Benar</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(46, 204, 113, 0.15);">
+              <h4 style="font-size: ${fontSize * 1.125}px; color: #2ECC71; font-weight: 800; margin-bottom: 16px;">📚 Pembahasan Jawaban:</h4>
+              <div style="font-size: ${fontSize * 0.875}px; color: ${textColor}; line-height: 2; max-height: 250px; overflow-y: auto;">
+                ${arena2Questions.map((q, i) => `
+                  <p style="margin-bottom: 8px;">
+                    <strong>${i + 1}.</strong> ${q.question}<br>
+                    <span style="color: #2ECC71; font-weight: 700;">✓ Jawaban: ${q.answer}</span>
+                  </p>
+                `).join('')}
+              </div>
+            </div>
+            
+            <div class="text-center">
+              <button onclick="navigateTo('map')" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-all" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                🗺️ Kembali ke Peta
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPodium() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const winner = gameState.diamonds.player1 > gameState.diamonds.player2 ? 'player1' : 
+                     gameState.diamonds.player2 > gameState.diamonds.player1 ? 'player2' : 
+                     gameState.scores.player1 > gameState.scores.player2 ? 'player1' : 'player2';
+      
+      const second = winner === 'player1' ? 'player2' : 'player1';
+      
+      saveToLeaderboard();
+      // Tambahkan ini sebelum return
+document.body.style.overflow = 'auto';
+      return `
+        <div class="w-full min-h-full overflow-y-auto flex flex-col items-center py-10 map-recovered" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="max-w-6xl w-full mx-auto px-6">
+            <div class="glass-panel p-12 text-center neon-border" style="border-radius: 40px;">
+              <div style="font-size: 150px; margin-bottom: 30px;" class="floating">🏆</div>
+              
+              <h2 class="mb-8 title-glow" style="font-size: ${fontSize * 3}px; font-weight: 900; color: ${textColor};">
+                🎊 PODIUM KOTA CIRCLE 🎊
+              </h2>
+              
+              <div class="podium mb-12">
+                <div class="grid grid-cols-2 gap-8 max-w-4xl mx-auto">
+                  <div class="glass-panel p-10 neon-border podium-stage" style="border-radius: 32px; border-color: #FFD700;">
+                    <div style="font-size: 120px; margin-bottom: 20px;">🥇</div>
+                    <div style="font-size: ${fontSize * 4}px; margin-bottom: 16px;">
+                      ${avatars.find(a => a.id === gameState[winner].avatar)?.emoji}
+                    </div>
+                    <p style="font-size: ${fontSize * 1.75}px; color: #FFD700; font-weight: 800; margin-bottom: 12px;">
+                      ${gameState[winner].teamName}
+                    </p>
+                    <p style="font-size: ${fontSize * 1.25}px; color: ${textColor}; margin-bottom: 8px;">
+                      ${gameState[winner].name}
+                    </p>
+                    <p style="font-size: ${fontSize}px; color: ${textColor}; opacity: 0.8; margin-bottom: 16px;">
+                      ${gameState[winner].school}
+                    </p>
+                    <div class="glass-panel p-6" style="border-radius: 20px; background: rgba(255, 215, 0, 0.2);">
+                      <p style="font-size: ${fontSize * 2}px; color: #FFD700; font-weight: 800;">
+                        💎 ${gameState.diamonds[winner]} Diamond
+                      </p>
+                      <p style="font-size: ${fontSize * 1.5}px; color: ${textColor}; font-weight: 700;">
+                        🏆 ${gameState.scores[winner]} Poin
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div class="glass-panel p-10 podium-stage" style="border-radius: 32px; border-color: #C0C0C0;">
+                    <div style="font-size: 100px; margin-bottom: 20px;">🥈</div>
+                    <div style="font-size: ${fontSize * 3.5}px; margin-bottom: 16px;">
+                      ${avatars.find(a => a.id === gameState[second].avatar)?.emoji}
+                    </div>
+                    <p style="font-size: ${fontSize * 1.5}px; color: #C0C0C0; font-weight: 800; margin-bottom: 12px;">
+                      ${gameState[second].teamName}
+                    </p>
+                    <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; margin-bottom: 8px;">
+                      ${gameState[second].name}
+                    </p>
+                    <p style="font-size: ${fontSize * 0.875}px; color: ${textColor}; opacity: 0.8; margin-bottom: 16px;">
+                      ${gameState[second].school}
+                    </p>
+                    <div class="glass-panel p-6" style="border-radius: 20px; background: rgba(192, 192, 192, 0.2);">
+                      <p style="font-size: ${fontSize * 1.75}px; color: #C0C0C0; font-weight: 800;">
+                        💎 ${gameState.diamonds[second]} Diamond
+                      </p>
+                      <p style="font-size: ${fontSize * 1.25}px; color: ${textColor}; font-weight: 700;">
+                        🏆 ${gameState.scores[second]} Poin
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="glass-panel p-8 mb-8" style="border-radius: 24px; background: rgba(46, 204, 113, 0.15); max-width: 4xl; margin: 0 auto;">
+                <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; line-height: 1.8; text-align: center;">
+                  ✨ <strong>Terimakasih pahlawan berkarakter</strong>, sudah menyelamatkan Kota Circle! 🌍<br><br>
+                  Teruslah menjadi pahlawan berkarakter <strong>Pancawaluya</strong>, Dimensi Profil Lulusan, konsisten menerapkan <strong>7 Kebiasaan Anak Indonesia Hebat</strong>, 
+                  serta semangat belajar matematika yang bermanfaat untuk kehidupan! 📚✨
+                </p>
+              </div>
+              
+              <div class="flex gap-6 justify-center">
+                <button onclick="navigateTo('home')" class="btn-primary text-white font-bold px-16 py-6 hover:scale-105 transition-transform" style="border-radius: 32px; font-size: ${fontSize * 1.25}px;">
+                  🏠 Kembali ke Home
+                </button>
+                <button onclick="resetGame()" class="btn-secondary text-white font-semibold px-12 py-6 hover:scale-105 transition-transform" style="border-radius: 32px; font-size: ${fontSize * 1.125}px;">
+                  🔄 Main Lagi
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLeaderboard() {
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      const filteredData = getFilteredLeaderboard();
+      
+      return `
+        <div class="w-full h-full overflow-auto futuristic-bg" style="font-family: '${fontFamily}', sans-serif;">
+          <div class="min-h-full py-10 px-8">
+            <button onclick="navigateTo('home')" class="mb-8 btn-secondary text-white font-semibold px-6 py-3 hover:scale-105 transition-transform" style="border-radius: 24px; font-size: ${fontSize * 0.875}px;">
+              ← Kembali
+            </button>
+            
+            <div class="max-w-7xl mx-auto">
+              <h2 class="text-center mb-12 title-glow" style="font-size: ${fontSize * 3}px; font-weight: 900; color: ${textColor};">
+                🏆 Leaderboard Circle Guardians
+              </h2>
+              
+              <div class="flex justify-center gap-4 mb-10">
+                ${['national', 'province', 'school'].map(filter => `
+                  <button onclick="filterLeaderboard('${filter}')" 
+                          class="filter-btn ${leaderboardFilter === filter ? 'active' : ''}" 
+                          style="font-size: ${fontSize}px;">
+                    ${filter === 'national' ? '🌍 Nasional' : 
+                      filter === 'province' ? '🗺️ Provinsi' : '🏫 Sekolah'}
+                  </button>
+                `).join('')}
+              </div>
+              
+              <div class="glass-panel p-8" style="border-radius: 40px;">
+                <div class="overflow-x-auto">
+                  <table class="w-full" style="border-collapse: separate; border-spacing: 0 12px;">
+                    <thead>
+                      <tr style="color: #00CED1; font-size: ${fontSize * 1.125}px; font-weight: 800;">
+                        <th class="text-left p-4">Rank</th>
+                        <th class="text-left p-4">Tim</th>
+                        <th class="text-center p-4">💎 Diamond</th>
+                        <th class="text-center p-4">🏆 Skor</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${filteredData.length === 0 ? `
+                        <tr>
+                          <td colspan="4" class="text-center p-8" style="color: ${textColor}; font-size: ${fontSize * 1.125}px;">
+                            📊 Belum ada data
+                          </td>
+                        </tr>
+                      ` : filteredData.map((record, index) => `
+                        <tr class="leaderboard-row glass-panel" style="border-radius: 20px;">
+                          <td class="p-5" style="font-size: ${fontSize * 1.5}px; font-weight: 800;">
+                            ${index === 0 ? '<span class="trophy-gold">🥇</span>' : 
+                              index === 1 ? '<span class="trophy-silver">🥈</span>' : 
+                              index === 2 ? '<span class="trophy-bronze">🥉</span>' : 
+                              `<span style="color: ${textColor};">${index + 1}</span>`}
+                          </td>
+                          <td class="p-5">
+                            <div class="flex items-center gap-4">
+                              <div style="font-size: ${fontSize * 2}px;">
+                                ${avatars.find(a => a.id === record.avatar1)?.emoji || '🦸'}
+                              </div>
+                              <div>
+                                <p style="font-size: ${fontSize * 1.125}px; color: ${textColor}; font-weight: 700;">${record.team_name}</p>
+                                <p style="font-size: ${fontSize * 0.875}px; color: ${textColor}; opacity: 0.7;">${record.school}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td class="text-center p-5" style="font-size: ${fontSize * 1.5}px; color: #FFD700; font-weight: 800;">
+                            ${record.diamonds}
+                          </td>
+                          <td class="text-center p-5" style="font-size: ${fontSize * 1.25}px; color: #2ECC71; font-weight: 700;">
+                            ${record.total_score}
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function onConfigChange(newConfig) {
+      config = newConfig;
+      render();
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      
+      let content = '';
+      switch(currentScreen) {
+        case 'home': content = renderHome(); break;
+        case 'guide': content = renderGuide(); break;
+        case 'login': content = renderLogin(); break;
+        case 'comic': content = renderComic(); break;
+        case 'map': content = renderMap(); break;
+        case 'arena1': content = renderArena1(); break;
+        case 'arena1-results': content = renderArena1Results(); break;
+        case 'arena2': content = renderArena2(); break;
+        case 'arena2-results': content = renderArena2Results(); break;
+        case 'arena3': content = renderArena3(); break;
+        case 'arena3-results': content = renderArena3Results(); break;
+        case 'arena4': content = renderArena4(); break;
+        case 'arena4-results': content = renderArena4Results(); break;
+        case 'podium': content = renderPodium(); break;
+        case 'leaderboard': content = renderLeaderboard(); break;
+        default: content = renderHome();
+      }
+      
+      app.innerHTML = content;
+      
+      if (currentScreen === 'login') {
+        const form = document.getElementById('loginForm');
+        if (form) {
+          form.addEventListener('submit', handleLoginSubmit);
+        }
+      }
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        leaderboardData = data;
+        if (currentScreen === 'leaderboard') {
+          render();
+        }
+      }
+    };
+
+    (async function init() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => {
+                  config.background_color = value;
+                  window.elementSdk.setConfig({ background_color: value });
+                }
+              },
+              {
+                get: () => config.primary_color || defaultConfig.primary_color,
+                set: (value) => {
+                  config.primary_color = value;
+                  window.elementSdk.setConfig({ primary_color: value });
+                }
+              },
+              {
+                get: () => config.secondary_color || defaultConfig.secondary_color,
+                set: (value) => {
+                  config.secondary_color = value;
+                  window.elementSdk.setConfig({ secondary_color: value });
+                }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => {
+                  config.text_color = value;
+                  window.elementSdk.setConfig({ text_color: value });
+                }
+              },
+              {
+                get: () => config.accent_color || defaultConfig.accent_color,
+                set: (value) => {
+                  config.accent_color = value;
+                  window.elementSdk.setConfig({ accent_color: value });
+                }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => {
+                config.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => {
+                config.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["game_title", config.game_title || defaultConfig.game_title],
+            ["game_subtitle", config.game_subtitle || defaultConfig.game_subtitle],
+            ["game_description", config.game_description || defaultConfig.game_description],
+            ["start_button_text", config.start_button_text || defaultConfig.start_button_text]
+          ])
+        });
+      }
+
+      render();
+    })();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ac04e3075f8e780',t:'MTc2NTQwNzA3MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
